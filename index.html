@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Skorboard · Basketbol skorbordu</title>
+<meta name="description" content="Sahada telefondan kullanılan basketbol skorbordu: oyun saati, hücum süresi, oyuncu istatistikleri, 3D animasyonlar. Kurulum yok, tek HTML dosyası.">
+<meta name="theme-color" content="#0b0d10">
+<meta property="og:title" content="Skorboard · Basketbol skorbordu">
+<meta property="og:description" content="Oyun saati, hücum süresi, oyuncu istatistikleri ve 3D üçlük animasyonu. Telefonda ve bilgisayarda çalışır.">
+<meta property="og:image" content="https://cafu1107.github.io/skorboard/assets/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23e8742a' stroke='%233a1a06' stroke-width='4'/%3E%3Cg fill='none' stroke='%233a1a06' stroke-width='4'%3E%3Cpath d='M50 4v92M4 50h92'/%3E%3Cpath d='M18 16q26 34 0 68M82 16q-26 34 0 68'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Share+Tech+Mono&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+/* Salon gecesi: koyu zemin, turuncu parke ışığı, LED rakamlar. Uygulamayla aynı yazı ve renkler. */
+:root{
+  --bg:#0b0d10; --bg2:#101318; --panel:#14181d; --line:#232932; --fg:#eef1f4; --muted:#8e97a3;
+  --led:#ffb020; --red:#ff4a3d; --home:#ff7a1a; --away:#3fa9ff; --ok:#4cd07d;
+  --f-display:"Oswald","Arial Narrow",sans-serif; --f-led:"Share Tech Mono",ui-monospace,monospace; --f-body:"IBM Plex Sans",system-ui,sans-serif;
+  --ease:cubic-bezier(0.23,1,0.32,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-tap-highlight-color:transparent;scroll-behavior:smooth}
+html,body{overflow-x:hidden;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.6;padding-inline:16px}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto}
+:focus-visible{outline:2px solid var(--led);outline-offset:3px;border-radius:6px}
+
+/* Üst menü */
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:700;font-size:1.2rem;letter-spacing:.14em;text-transform:uppercase;text-decoration:none}
+.brand svg{width:28px;height:28px}
+.nav .links{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-display);font-weight:500;letter-spacing:.04em;font-size:1rem;text-decoration:none;padding:12px 20px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--fg);transition:transform 120ms var(--ease),background-color 150ms,border-color 150ms;user-select:none;touch-action:manipulation}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--home);border-color:transparent;color:#1a0b02;font-weight:700}
+.btn.ghost{background:transparent}
+.btn svg{width:18px;height:18px}
+@media (hover:hover) and (pointer:fine){.btn:hover{border-color:#3a4350}.btn.primary:hover{background:#ff8c38}}
+
+/* Giriş */
+.hero{position:relative;display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding-block:40px 72px}
+.hero::before{content:"";position:absolute;top:-120px;left:50%;width:100vw;transform:translateX(-50%);height:760px;z-index:-1;background:
+  radial-gradient(40% 50% at 70% 45%,rgba(255,122,26,.20),transparent 70%),
+  radial-gradient(30% 40% at 90% 20%,rgba(63,169,255,.12),transparent 70%)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:rgba(20,24,29,.6)}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+h1{font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:clamp(2.6rem,6.2vw,5rem);line-height:.98;letter-spacing:.01em;margin:18px 0 18px;text-wrap:balance}
+h1 .lit{color:var(--led);text-shadow:0 0 28px rgba(255,176,32,.35)}
+.lead{font-size:1.12rem;color:#c4cbd4;max-width:34em;margin:0 0 28px}
+.ctas{display:flex;flex-wrap:wrap;gap:10px}
+.facts{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:22px 28px;margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
+.facts div{display:flex;flex-direction:column}
+.facts b{font-family:var(--f-led);font-size:1.7rem;color:var(--led);font-weight:400;line-height:1.1}
+.facts span{font-size:.8rem;color:var(--muted);letter-spacing:.06em}
+
+.stage{position:relative;min-height:660px}
+.stage .ball{position:absolute;right:-6%;top:-4%;width:56%;opacity:.95;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);animation:floatB 7s ease-in-out infinite}
+.phone{position:absolute;width:250px;border-radius:40px;padding:10px;background:linear-gradient(145deg,#2b313a,#101318);box-shadow:0 40px 80px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08)}
+.phone img{border-radius:31px;width:100%;aspect-ratio:390/870;object-fit:cover;object-position:top;border-top:26px solid #0b0d10;box-sizing:border-box;background:#0b0d10}
+.phone::before{content:"";position:absolute;top:17px;left:50%;width:64px;height:16px;margin-left:-32px;border-radius:12px;background:#07080a;z-index:1}
+.stage .p1{left:2%;top:70px;transform:rotate(-5deg);z-index:2}
+.stage .p2{left:40%;top:150px;transform:rotate(4deg);z-index:1}
+@keyframes floatB{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(8deg)}}
+
+/* Bölümler */
+section{padding-block:72px}
+.kicker{font-family:var(--f-led);color:var(--led);font-size:.9rem;letter-spacing:.1em}
+h2{font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:clamp(2rem,4.4vw,3.2rem);line-height:1.02;margin:8px 0 14px;text-wrap:balance}
+.sub{color:#b7c0ca;max-width:40em;margin:0}
+
+/* Tarayıcı çerçevesi + tema düğmesi */
+.browser{margin-top:34px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--panel);box-shadow:0 30px 90px rgba(0,0,0,.5)}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#181c22}
+.bar i{width:11px;height:11px;border-radius:50%;background:#3a414b}
+.bar i:nth-child(1){background:#ff5f57}.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840}
+.bar .url{flex:1;margin-left:10px;font-size:.8rem;color:var(--muted);background:#0f1216;border-radius:8px;padding:5px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shots{position:relative}
+.shots img{width:100%;transition:opacity .35s var(--ease)}
+.shots img+img{position:absolute;inset:0}
+.shots[data-t="dark"] .light,.shots[data-t="light"] .dark{opacity:0}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;border:1px solid var(--line);background:var(--panel);margin-top:20px}
+.seg button{font:inherit;font-family:var(--f-display);letter-spacing:.05em;border:0;border-radius:9px;padding:8px 16px;background:transparent;color:var(--muted);cursor:pointer;touch-action:manipulation}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+
+/* Animasyon vitrinleri */
+.showcase{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-top:34px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card .media{background:#07080a;display:grid;place-items:center;overflow:hidden}
+.card .media img{width:100%}
+.card .txt{padding:18px 20px 22px}
+.card h3{font-family:var(--f-display);font-size:1.35rem;text-transform:uppercase;letter-spacing:.03em;margin:0 0 6px}
+.card p{margin:0;color:#b1bac5;font-size:.95rem}
+.card .media{flex:1}
+.card.wide{grid-column:1/-1;flex-direction:row;align-items:stretch}
+.card.wide .media{flex:1.4}
+.card.wide .txt{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tags span{font-size:.75rem;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--muted)}
+
+/* Özellik listesi */
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:34px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.feat{background:var(--bg2);padding:24px 22px;display:flex;flex-direction:column;gap:8px}
+.feat .ic{font-family:var(--f-led);font-size:1.5rem;color:var(--c,var(--led));line-height:1}
+.feat h3{font-family:var(--f-display);font-size:1.15rem;letter-spacing:.03em;text-transform:uppercase;margin:0}
+.feat p{margin:0;color:#aab3be;font-size:.93rem}
+
+/* Telefon galerisi */
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:34px}
+.gallery figure{margin:0;display:flex;flex-direction:column;gap:12px;align-items:center}
+.gallery .phone{position:relative;width:100%;max-width:240px}
+.gallery figcaption{font-size:.85rem;color:var(--muted);text-align:center}
+
+/* Kısayollar */
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px;margin-top:28px}
+.key{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.92rem;color:#c3cad3}
+kbd{font-family:var(--f-led);min-width:2rem;text-align:center;background:#1d232a;border:1px solid #333b46;border-bottom-width:3px;border-radius:6px;padding:2px 8px;color:var(--fg)}
+
+/* Son çağrı */
+.final{text-align:center;padding-block:90px 70px;position:relative}
+.final::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;background:radial-gradient(40% 60% at 50% 60%,rgba(255,122,26,.16),transparent 70%)}
+.final .led{font-family:var(--f-led);font-size:clamp(3.5rem,11vw,7rem);color:var(--led);text-shadow:0 0 30px rgba(255,176,32,.4);line-height:1;display:flex;gap:.3em;justify-content:center;align-items:center}
+.final .led .c{color:var(--red);text-shadow:0 0 30px rgba(255,74,61,.4);font-size:.45em}
+.final .ctas{justify-content:center;margin-top:28px}
+footer{border-top:1px solid var(--line);padding-block:26px 40px;color:var(--muted);font-size:.85rem;display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;padding-top:20px}
+  .stage{min-height:520px;max-width:520px;width:100%;margin:0 auto}
+  .showcase{grid-template-columns:1fr}
+  .card.wide{flex-direction:column}
+  .feats{grid-template-columns:1fr 1fr}
+  .gallery{grid-template-columns:repeat(4,72%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;overscroll-behavior-x:contain}
+  .gallery figure{scroll-snap-align:center}
+}
+@media (max-width:560px){
+  .nav .links .btn.ghost{display:none}
+  .stage{min-height:450px}
+  .phone{width:200px;border-radius:32px;padding:8px}
+  .stage .p2{left:40%}
+  .feats{grid-template-columns:1fr}
+  .facts{grid-template-columns:1fr 1fr}
+  .phone img{border-radius:25px;border-top-width:20px}
+  .phone::before{top:13px;width:52px;height:13px;margin-left:-26px}
+  section{padding-block:56px}
+}
+@media (prefers-reduced-motion:reduce){.stage .ball{animation:none}.shots img{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <a class="brand" href="#"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#e8742a" stroke="#3a1a06" stroke-width="4"/><g fill="none" stroke="#3a1a06" stroke-width="4"><path d="M50 4v92M4 50h92"/><path d="M18 16q26 34 0 68M82 16q-26 34 0 68"/></g></svg>Skorboard</a>
+    <div class="links">
+      <a class="btn ghost" href="https://github.com/Cafu1107/skorboard"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+      <a class="btn primary" href="app/">Uygulamayı aç</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <span class="eyebrow"><i></i>Açık kaynak · Kurulum yok</span>
+      <h1>Maçı <span class="lit">telefondan</span> yönet.</h1>
+      <p class="lead">Oyun saati, hücum süresi, faul, mola ve oyuncu istatistikleri tek ekranda. Sahada tek elle kullanılacak şekilde tasarlandı, bilgisayarda büyük skorbord olarak da çalışır.</p>
+      <div class="ctas">
+        <a class="btn primary" href="app/">Hemen dene →</a>
+        <a class="btn" href="#animasyonlar">Animasyonları gör</a>
+      </div>
+      <div class="facts">
+        <div><b>1</b><span>HTML dosyası</span></div>
+        <div><b>24</b><span>sn hücum süresi</span></div>
+        <div><b>4×10</b><span>FIBA periyot</span></div>
+        <div><b>3D</b><span>üçlük kutlaması</span></div>
+      </div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <img class="ball" src="assets/ball.jpg" alt="">
+      <div class="phone p1"><img src="assets/phone-score.png" alt=""></div>
+      <div class="phone p2"><img src="assets/phone-players.png" alt=""></div>
+    </div>
+  </header>
+
+  <section id="skorbord">
+    <span class="kicker">01 / SKORBORD</span>
+    <h2>Salondaki büyük ekran gibi</h2>
+    <p class="sub">LED rakamlar, kırmızı oyun saati, 5. takım faulünde yanan BONUS. Bilgisayarda projeksiyona yansıt, telefonda cebinde taşı. Aydınlık ve karanlık temanın ikisi de hazır.</p>
+    <div class="seg" role="group" aria-label="Tema önizlemesi">
+      <button aria-pressed="true" data-t="dark">Karanlık</button><button aria-pressed="false" data-t="light">Aydınlık</button>
+    </div>
+    <div class="browser">
+      <div class="bar"><i></i><i></i><i></i><span class="url">cafu1107.github.io/skorboard/app</span></div>
+      <div class="shots" id="shots" data-t="dark">
+        <img class="dark" src="assets/desktop-dark.png" alt="Karanlık temada skorbord: Kartallar 68, Yıldızlar 64, 4. periyot, 2:14 kaldı">
+        <img class="light" src="assets/desktop-light.png" alt="Aydınlık temada aynı skorbord" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section id="animasyonlar">
+    <span class="kicker">02 / ANİMASYONLAR</span>
+    <h2>Her sayının bir anı var</h2>
+    <p class="sub">Üçlükte 3D pota, faulde düdük. Animasyonlar dokunmayı engellemez, maç akarken istatistik girmeye devam edersin. Ayarlardan tek tuşla kapanır.</p>
+    <div class="showcase">
+      <article class="card">
+        <div class="media"><img src="assets/three.gif" alt="+3 animasyonu: top potaya girer, file dalgalanır, konfeti patlar" loading="lazy"></div>
+        <div class="txt"><h3>Üçlükte 3D pota</h3><p>Top kavis çizip çembere girer, file topun etrafında genişleyip dalgalanır, takım renginde konfeti patlar.</p>
+          <div class="tags"><span>Three.js</span><span>Fizik</span><span>File simülasyonu</span></div></div>
+      </article>
+      <article class="card">
+        <div class="media"><img src="assets/stats.gif" alt="Asist, ribaunt, faul ve blok animasyonları" loading="lazy"></div>
+        <div class="txt"><h3>İstatistiğe özel</h3><p>Asistte pas, ribauntta çemberden seken top, faulde 😠 ve hakem düdüğü, blokta ✋ ve şok dalgası.</p>
+          <div class="tags"><span>Web Animations</span><span>Web Audio</span></div></div>
+      </article>
+      <article class="card wide">
+        <div class="media"><img src="assets/intro.gif" alt="Açılış animasyonu: 3D basketbol topu zıplar" loading="lazy"></div>
+        <div class="txt"><h3>Zıplayan açılış</h3><p>Deri tanecikli, dikişli 3D top yer çekimiyle zıplar, her sekmede biraz ezilir. Dokununca geçilir.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="ozellikler">
+    <span class="kicker">03 / ÖZELLİKLER</span>
+    <h2>Sahada ihtiyacın olan her şey</h2>
+    <div class="feats">
+      <div class="feat"><span class="ic" style="--c:var(--red)">10:00</span><h3>Oyun saati</h3><p>Başlat, durdur, saniye düzelt. Süre bitince korna, son dakikada salise gösterimi.</p></div>
+      <div class="feat"><span class="ic">24·14</span><h3>Hücum süresi</h3><p>Tek dokunuşla 24 ya da 14. Amatör maçlar için aç/kapa anahtarı.</p></div>
+      <div class="feat"><span class="ic" style="--c:var(--home)">+2</span><h3>Oyuncu istatistikleri</h3><p>Sayı, asist, ribaunt, top çalma, blok, faul. Oyuncunun sayısı takım skoruna otomatik eklenir.</p></div>
+      <div class="feat"><span class="ic" style="--c:var(--away)">×2</span><h3>Çift dokunuşla geri</h3><p>Aynı yere hızlıca iki kez dokun, değer geri gider. Ayrıca son 40 işlem için Geri al.</p></div>
+      <div class="feat"><span class="ic" style="--c:var(--red)">5F</span><h3>Faul ve bonus</h3><p>Takım faulü 5'e ulaşınca rakipte BONUS yanar, 5 faul yapan oyuncu işaretlenir.</p></div>
+      <div class="feat"><span class="ic" style="--c:var(--ok)">⇅</span><h3>Kendi düzenin</h3><p>Takımların ve saatin yerini değiştir, aydınlık ya da karanlık tema seç.</p></div>
+    </div>
+  </section>
+
+  <section id="telefon">
+    <span class="kicker">04 / TELEFON</span>
+    <h2>Tek elle, kenardan</h2>
+    <p class="sub">Alt sekmeler, üstte sabit mini skor, büyük dokunma alanları. Maç sırasında ekran kararmaz, yanlış dokunuşta klavye açılmaz.</p>
+    <div class="gallery">
+      <figure><div class="phone"><img src="assets/phone-score.png" alt="Telefonda skor ekranı" loading="lazy"></div><figcaption>Skor</figcaption></figure>
+      <figure><div class="phone"><img src="assets/phone-players.png" alt="Telefonda oyuncu istatistikleri" loading="lazy"></div><figcaption>Oyuncular</figcaption></figure>
+      <figure><div class="phone"><img src="assets/phone-players-light.png" alt="Aydınlık temada oyuncular" loading="lazy"></div><figcaption>Aydınlık tema</figcaption></figure>
+      <figure><div class="phone"><img src="assets/phone-settings.png" alt="Ayarlar paneli" loading="lazy"></div><figcaption>Ayarlar</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="kisayollar">
+    <span class="kicker">05 / KLAVYE</span>
+    <h2>Masada klavyeyle</h2>
+    <div class="keys">
+      <div class="key"><kbd>Boşluk</kbd>Saati başlat / durdur</div>
+      <div class="key"><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd>Ev sahibi +1 / +2 / +3</div>
+      <div class="key"><kbd>I</kbd><kbd>O</kbd><kbd>P</kbd>Deplasman +1 / +2 / +3</div>
+      <div class="key"><kbd>R</kbd><kbd>T</kbd>Hücum 24 / 14</div>
+      <div class="key"><kbd>A</kbd>Top hakkını çevir</div>
+      <div class="key"><kbd>Ctrl</kbd><kbd>Z</kbd>Geri al</div>
+    </div>
+  </section>
+
+  <div class="final">
+    <div class="led" aria-hidden="true"><span>68</span><span class="c">2:14</span><span>64</span></div>
+    <h2>Düdük çaldı.</h2>
+    <p class="sub" style="margin:0 auto">Kayıt yok, hesap yok, kurulum yok. Aç ve oyna. Veriler tarayıcında kalır.</p>
+    <div class="ctas">
+      <a class="btn primary" href="app/">Skorbordu aç →</a>
+      <a class="btn" href="https://github.com/Cafu1107/skorboard">Kaynak kodu</a>
+    </div>
+  </div>
+
+  <footer>
+    <span>Skorboard · MIT lisansı</span>
+    <span>Görsellerdeki takım ve oyuncu adları örnektir.</span>
+    <a href="https://github.com/Cafu1107">@Cafu1107</a>
+  </footer>
+</div>
+<script>
+const shots=document.getElementById("shots");
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{
+  shots.dataset.t=b.dataset.t;
+  document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+}));
+</script>
+</body>
+</html>

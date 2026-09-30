@@ -1,0 +1,141 @@
+<div align="center">
+
+<a href="https://cafu1107.github.io/skorboard/"><img src="assets/banner.png" alt="Skorboard: maçı telefondan yönet" width="100%"></a>
+
+# 🏀 Skorboard
+
+**Sahada telefondan kullanılan basketbol skorbordu.**<br>
+Oyun saati, hücum süresi, faul, mola ve oyuncu istatistikleri tek ekranda. Kurulum yok, hesap yok.
+
+<a href="https://cafu1107.github.io/skorboard/app/"><img src="https://img.shields.io/badge/▶%20Skorbordu%20aç-ff7a1a?style=for-the-badge&logoColor=white" alt="Skorbordu aç" height="42"></a>
+&nbsp;
+<a href="https://cafu1107.github.io/skorboard/"><img src="https://img.shields.io/badge/Tanıtım%20sayfası-14181d?style=for-the-badge" alt="Tanıtım sayfası" height="42"></a>
+
+![Lisans](https://img.shields.io/github/license/Cafu1107/skorboard?color=4cd07d)
+![HTML](https://img.shields.io/badge/tek%20dosya-HTML-e34f26?logo=html5&logoColor=white)
+![Three.js](https://img.shields.io/badge/3D-Three.js-000000?logo=threedotjs&logoColor=white)
+![Telefon](https://img.shields.io/badge/telefon-uyumlu-3fa9ff)
+![Dil](https://img.shields.io/badge/dil-Türkçe-ffb020)
+
+</div>
+
+---
+
+## 🎬 Animasyonlar
+
+<table>
+<tr>
+<td width="60%"><img src="assets/three.gif" alt="Üçlükte 3D pota: top çembere girer, file dalgalanır, konfeti patlar"></td>
+<td width="40%"><img src="assets/stats.gif" alt="Asist, ribaunt, faul ve blok animasyonları"></td>
+</tr>
+<tr>
+<td><b>Üçlükte 3D pota.</b> Top kavis çizip çembere girer, file topun etrafında genişleyip dalgalanır, takım renginde konfeti patlar.</td>
+<td><b>Her istatistiğe özel animasyon.</b> Asistte pas, ribauntta çemberden seken top, faulde 😠 ve hakem düdüğü, blokta ✋.</td>
+</tr>
+</table>
+
+<p align="center"><img src="assets/intro.gif" alt="Açılış animasyonu: deri tanecikli 3D basketbol topu zıplar" width="70%"></p>
+
+Animasyonlar dokunmayı engellemez, maç akarken istatistik girmeye devam edersin. **Ayarlar** panelinden animasyonlar ve sesler ayrı ayrı kapatılabilir.
+
+## 🚀 Hızlı başlangıç
+
+1. **[Skorbordu aç](https://cafu1107.github.io/skorboard/app/)**, telefonda ya da bilgisayarda.
+2. Takım adlarına dokunup değiştir, **Oyuncular** sekmesinden oyuncu ekle.
+3. **Başlat**'a bas. Maç bilgileri tarayıcında kalır, sayfayı kapatsan da kaybolmaz.
+
+> İnternetin zayıf olduğu salonlar için: `app/index.html` dosyasını indirip tarayıcıda açman yeterli. 3D animasyonlar için ilk açılışta internet gerekir (Three.js ve yazı tipleri CDN'den yüklenir).
+
+## 📱 Ekranlar
+
+| Skor | Oyuncular | Aydınlık tema | Ayarlar |
+|:---:|:---:|:---:|:---:|
+| <img src="assets/phone-score.png" alt="Telefonda skor ekranı" width="190"> | <img src="assets/phone-players.png" alt="Telefonda oyuncu istatistikleri" width="190"> | <img src="assets/phone-players-light.png" alt="Aydınlık temada oyuncular" width="190"> | <img src="assets/phone-settings.png" alt="Ayarlar paneli" width="190"> |
+
+<details>
+<summary><b>Bilgisayarda (karanlık ve aydınlık)</b></summary>
+
+<img src="assets/desktop-dark.png" alt="Bilgisayarda karanlık temada skorbord">
+<img src="assets/desktop-light.png" alt="Bilgisayarda aydınlık temada skorbord">
+
+</details>
+
+## ✨ Özellikler
+
+| ⏱️ Maç | 👥 Oyuncular | 🎛️ Kullanım |
+|---|---|---|
+| Oyun saati (başlat, durdur, saniye düzelt, bitişte korna) | Sınırsız oyuncu, forma numarası, takım değiştirme | Telefonda alt sekmeler ve üstte sabit mini skor |
+| Hücum süresi 24 / 14, aç/kapa anahtarı | Sayı, asist, ribaunt, top çalma, blok, faul | Aynı yere hızlıca iki kez dokun: değer geri gider |
+| 4 periyot + uzatmalar (UZ1, UZ2…) | Oyuncunun sayısı ve faulü takıma otomatik eklenir | Son 40 işlem için **Geri al** (Ctrl+Z) |
+| Takım faulü, 5. faulde rakipte **BONUS** | 5 faul yapan oyuncu "oyun dışı" işaretlenir | Takımların ve saatin yerini değiştir |
+| Mola sayacı, top hakkı oku | Takıma göre süzme | Aydınlık / karanlık / otomatik tema |
+| Maç sırasında ekran kararmaz* | | Klavye kısayolları |
+
+<sub>* Tarayıcı izin verirse (Wake Lock API).</sub>
+
+### ⌨️ Klavye
+
+| Tuş | İş |
+|---|---|
+| `Boşluk` | Saati başlat / durdur |
+| `Q` `W` `E` | Ev sahibi +1 / +2 / +3 |
+| `I` `O` `P` | Deplasman +1 / +2 / +3 |
+| `R` / `T` | Hücum süresi 24 / 14 |
+| `A` | Top hakkını çevir |
+| `Ctrl` + `Z` | Geri al |
+
+## ❓ Sık sorulanlar
+
+<details>
+<summary><b>Verilerim nerede tutuluyor?</b></summary>
+
+Her şey tarayıcının kendi hafızasında (localStorage). Sunucu yok, hesap yok, hiçbir veri dışarı gönderilmez. Bu yüzden telefonda girdiğin maç bilgileri bilgisayarda görünmez. Tarayıcı verilerini silersen maç da silinir.
+</details>
+
+<details>
+<summary><b>Ses çıkmıyor.</b></summary>
+
+Tarayıcılar, sayfaya bir kez dokunmadan ses çalmaya izin vermez. İlk dokunuştan sonra düdük ve file sesleri çalar. iPhone sessiz moddaysa ses duyulmayabilir. Ayarlar'da **Sesler** anahtarının açık olduğunu kontrol et.
+</details>
+
+<details>
+<summary><b>Telefonum animasyonlarda takılıyor.</b></summary>
+
+Ayarlar'dan **İstatistik ve +3 animasyonları** ile **Açılış animasyonu** anahtarlarını kapat. Telefonda "hareketi azalt" ayarı açıksa 3D animasyonlar zaten kendiliğinden kapalıdır.
+</details>
+
+<details>
+<summary><b>İki serbest atışı +1 ile arka arkaya girince biri geri gitti.</b></summary>
+
+Aynı butona 0,4 saniye içinde ikinci kez dokunmak "geri al" anlamına gelir. İki sayı arasında yarım saniye kadar bekle.
+</details>
+
+<details>
+<summary><b>Yazılımcılar için</b></summary>
+
+Derleme adımı yok. Uygulama tek dosya: [`app/index.html`](app/index.html). Tanıtım sayfası: [`index.html`](index.html).
+
+```bash
+git clone https://github.com/Cafu1107/skorboard
+cd skorboard
+python -m http.server 8000   # http://localhost:8000/app/
+```
+
+- 3D sahneler: [Three.js r128](https://threejs.org/) (cdnjs). Top dokusu, normal ve pürüzlülük haritaları tarayıcıda üretilir, dışarıdan görsel yok.
+- Sesler Web Audio ile sentezlenir (düdük, file, sekme), ses dosyası yok.
+- İstatistik animasyonları Web Animations API ile yapılır.
+</details>
+
+## 🇬🇧 English
+
+**Skorboard** is a basketball scoreboard built for courtside use on a phone: game clock, shot clock (24/14, can be switched off), team fouls with bonus, timeouts, possession arrow and per-player stats (points, assists, rebounds, steals, blocks, fouls). A three-pointer triggers a 3D hoop animation (Three.js), a foul blows a synthesized whistle. Double-tap any stat to take it back, or use **Undo**. Light and dark themes, rearrangeable layout. One HTML file, no build step, no account. Data stays in your browser. The UI is in Turkish.
+
+**[Open the scoreboard →](https://cafu1107.github.io/skorboard/app/)**
+
+## 🤝 Katkı
+
+Hata bulduysan ya da bir fikrin varsa [issue aç](https://github.com/Cafu1107/skorboard/issues). Pull request'ler açık.
+
+## 📄 Lisans
+
+[MIT](LICENSE) © 2026 Cafu1107. Ekran görüntülerindeki takım ve oyuncu adları örnektir.
