@@ -69,7 +69,7 @@ Animasyonlar dokunmayı engellemez, maç akarken istatistik girmeye devam edersi
 | Hücum süresi (24/14, 3x3'te 12), aç/kapa anahtarı; periyotlar ve uzatmalar (UZ1, UZ2…) | Oyuncunun sayısı ve faulü takıma otomatik eklenir | Son 40 işlem için **Geri al** (Ctrl+Z) |
 | Takım faulü ve rakipte **BONUS** (FIBA'da uzatmada 4. periyodun faulleri sürer) | Faul sınırına ulaşan oyuncu (FIBA 5, NBA 6) "oyun dışı" işaretlenir | Takımların ve saatin yerini değiştir |
 | Mola sayacı, top hakkı oku | Takıma göre süzme | Aydınlık / karanlık / otomatik tema |
-| Maç sırasında ekran kararmaz* | | Klavye kısayolları |
+| Maç sırasında ekran kararmaz* | **Maç özetini kopyala**: skor ve oyuncu istatistikleri, mesaja yapıştırmaya hazır | Klavye kısayolları |
 
 <sub>* Tarayıcı izin verirse (Wake Lock API).</sub>
 

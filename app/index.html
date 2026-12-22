@@ -115,6 +115,8 @@ kbd{font-family:var(--f-led);background:var(--btn);border:1px solid var(--line);
 .chips button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .chips .n{font-family:var(--f-led);opacity:.7;margin-left:4px}
 .addrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.share{width:100%;margin-top:8px}
+.sharetext{width:100%;margin-top:8px;font:inherit;font-size:.9rem;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
 .addrow button{font-size:1rem;background:transparent;border-style:dashed;color:var(--c);border-color:color-mix(in srgb,var(--c) 55%,transparent)}
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
 .pcard{--c:var(--home);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0;box-shadow:inset 4px 0 0 var(--c)}
@@ -358,6 +360,7 @@ kbd{font-family:var(--f-led);background:var(--btn);border:1px solid var(--line);
     <button class="home" data-new="0">+ Ev sahibine oyuncu</button>
     <button class="away" data-new="1">+ Deplasmana oyuncu</button>
   </div>
+  <button class="share" id="shareBtn">Maç özetini kopyala</button>
 </section>
 </main>
 
@@ -1202,6 +1205,33 @@ plist.addEventListener("keydown",e=>{
   else if(e.target.classList.contains("nm")){e.preventDefault();e.target.blur()}
 });
 $("addrow").addEventListener("click",e=>{const b=e.target.closest("button");if(b)addPlayer(+b.dataset.new)});
+
+/* Maç özeti: skor ve oyuncu istatistikleri düz metin olarak panoya (mesajlaşma uygulamalarına yapıştırmak için). */
+function summary(){
+  const per=isOT(s.q)?(s.q-R().q)+". uzatma":(R().q>1?s.q+". periyot":"");
+  const out=[teamName(0)+" "+s.score[0]+" - "+s.score[1]+" "+teamName(1),[R().name,per].filter(Boolean).join(", ")];
+  for(const t of [0,1]){
+    const list=Object.values(players).filter(p=>p.team===t).sort((a,b)=>b.pts-a.pts||String(a.name).localeCompare(String(b.name),"tr"));
+    if(!list.length)continue;
+    out.push("",teamName(t)+" ("+s.score[t]+")");
+    for(const p of list){
+      const parts=[p.pts+" sayı",...STATS.filter(([k])=>p[k]).map(([k,n])=>p[k]+" "+n.toLocaleLowerCase("tr"))];
+      out.push((p.no!==""&&p.no!=null?"#"+p.no+" ":"")+p.name+": "+parts.join(", "));
+    }
+  }
+  return out.join("\n");
+}
+$("shareBtn").onclick=async()=>{
+  const text=summary();
+  try{await navigator.clipboard.writeText(text);toast("Maç özeti kopyalandı",false)}
+  catch(e){
+    // Pano izni yoksa: metni seçili bir kutuda göster, kullanıcı kendisi kopyalar.
+    const ta=document.createElement("textarea");ta.value=text;ta.readOnly=true;ta.className="sharetext";ta.rows=Math.min(14,text.split("\n").length+1);
+    $("shareBtn").after(ta);ta.focus();ta.select();$("shareBtn").hidden=true;
+    ta.addEventListener("blur",()=>{ta.remove();$("shareBtn").hidden=false});
+    toast("Metin seçildi, kopyalayabilirsin",false);
+  }
+};
 
 render();
 players=loadLocal();
