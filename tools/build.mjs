@@ -1,12 +1,13 @@
 // Builds the standalone app from the claude.ai artifact source.
 //   node tools/build.mjs          writes app/index.html
 //   node tools/build.mjs --check  fails if app/index.html is out of date (CI)
+//   node tools/build.mjs --artifact  writes dist/artifact.html for the claude.ai artifact
 //
 // src/skorboard.html is the artifact source: a fragment whose head part (title, fonts, styles)
 // ends at the first "</style>" followed by a blank line. The standalone page wraps it in a full
 // HTML document with the meta tags, icon and reset styles below. In the artifact, players sync
 // through the db capability; the standalone page falls back to localStorage.
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -32,6 +33,20 @@ const HEAD = `<!doctype html>
 `;
 
 const out = HEAD + head + "</head>\n<body>\n" + body + "</body>\n</html>\n";
+
+// --artifact: the page for the claude.ai artifact (dist/, not committed). The source runs as is
+// inside a minimal document; there the db capability syncs players across devices.
+if (process.argv.includes("--artifact")) {
+  const page = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:search" content="Basketball scoreboard for courtside use on a phone: game clock, shot clock, team fouls with bonus, timeouts, possession arrow and per-player stats, with FIBA, NBA, 4x8 and 3x3 rule presets. Turkish interface, light and dark themes, 3D three-pointer animation.">
+</head><body>
+${src}</body></html>
+`;
+  mkdirSync(join(root, "dist"), { recursive: true });
+  writeFileSync(join(root, "dist/artifact.html"), page);
+  console.log("dist/artifact.html written");
+  process.exit(0);
+}
 const target = join(root, "app/index.html");
 
 if (process.argv.includes("--check")) {
