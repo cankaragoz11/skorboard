@@ -1126,7 +1126,7 @@ function renderPlayers(){
     el.querySelector('[data-v="pts"]').textContent=p.pts;
     for(const [k] of STATS) el.querySelector('[data-v="'+k+'"]').textContent=p[k]||0;
     el.querySelector('[data-st="foul"]').classList.toggle("warn",!!R().out&&p.foul>=R().out);
-    el.querySelector(".flag").hidden=p.foul<5;
+    el.querySelector(".flag").hidden=!(R().out&&p.foul>=R().out);
     const open=openId===id&&!readOnly;
     el.querySelector(".edit").hidden=!open;
     el.querySelector(".editbtn").setAttribute("aria-expanded",open);
