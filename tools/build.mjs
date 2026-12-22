@@ -39,6 +39,7 @@ const out = HEAD + head + "</head>\n<body>\n" + body + "</body>\n</html>\n";
 if (process.argv.includes("--artifact")) {
   const page = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:search" content="Basketball scoreboard for courtside use on a phone: game clock, shot clock, team fouls with bonus, timeouts, possession arrow and per-player stats, with FIBA, NBA, 4x8 and 3x3 rule presets. Turkish interface, light and dark themes, 3D three-pointer animation.">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head><body>
 ${src}</body></html>
 `;
