@@ -11,7 +11,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const src = readFileSync(join(root, "src/skorboard.html"), "utf8");
+// Git may check files out with CRLF on Windows; the build works on LF.
+const src = readFileSync(join(root, "src/skorboard.html"), "utf8").replace(/\r\n/g, "\n");
 
 const SEAM = "</style>\n\n";
 const at = src.indexOf(SEAM);
