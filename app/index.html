@@ -61,6 +61,7 @@ input{font-size:16px}
 .bump{animation:bump .25s var(--ease)}
 @keyframes bump{from{transform:scale(1.06)}to{transform:scale(1)}}
 .btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.no3 .btns{grid-template-columns:repeat(3,1fr)}
 .pts{background:color-mix(in srgb,var(--c) 18%,var(--btn));border-color:color-mix(in srgb,var(--c) 50%,transparent)}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{background:var(--well);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;align-items:center}
@@ -173,6 +174,7 @@ kbd{font-family:var(--f-led);background:var(--btn);border:1px solid var(--line);
 .grp .sub{font-size:.8rem;color:var(--muted);margin:0}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--well);padding:4px;border-radius:12px;border:1px solid var(--line)}
 .seg button{border:0;background:transparent;font-size:.95rem;padding:10px 4px}
+.seg.four{grid-template-columns:repeat(4,1fr)}
 .seg button[aria-pressed="true"]{background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .order{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .order li{display:grid;grid-template-columns:2rem 1fr auto auto;align-items:center;gap:6px;background:var(--well);border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 10px}
@@ -250,6 +252,7 @@ kbd{font-family:var(--f-led);background:var(--btn);border:1px solid var(--line);
   .name{font-size:1.1rem}
   .score{font-size:clamp(3.2rem,16vw,5rem);padding:8px 0}
   .btns{grid-template-columns:1fr 1fr}
+  .no3 .btns{grid-template-columns:repeat(3,1fr)}
   .btns button{padding:16px 6px;font-size:1.3rem}
   .stats{grid-template-columns:1fr}
   .help,.desk-only{display:none}
@@ -362,9 +365,9 @@ kbd{font-family:var(--f-led);background:var(--btn);border:1px solid var(--line);
   <span><kbd>Boşluk</kbd> saat başlat/durdur</span>
   <span><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd> ev +1/+2/+3</span>
   <span><kbd>I</kbd><kbd>O</kbd><kbd>P</kbd> deplasman +1/+2/+3</span>
-  <span><kbd>R</kbd> hücum 24 · <kbd>T</kbd> 14</span>
+  <span id="shotHelp"><kbd>R</kbd> hücum 24 · <kbd>T</kbd> 14</span>
   <span><kbd>A</kbd> top hakkı · <kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al</span>
-  <span>FIBA: 4×10 dk, periyotta 5. faulde bonus</span>
+  <span id="ruleHelp">FIBA: 4×10 dk, periyotta 5. faulde bonus</span>
 </div>
 
 <div class="fx3" id="fx3" aria-hidden="true"><div class="dim"></div><canvas id="fx3cv"></canvas><div class="cap" id="fx3cap"><span class="n3">+3</span><span class="l3">ÜÇLÜK!</span><span class="w3" id="fx3who"></span></div></div>
@@ -379,6 +382,13 @@ kbd{font-family:var(--f-led);background:var(--btn);border:1px solid var(--line);
       <div class="seg" id="themeSeg" role="group" aria-label="Tema">
         <button data-theme-v="auto">Otomatik</button><button data-theme-v="light">Aydınlık</button><button data-theme-v="dark">Karanlık</button>
       </div>
+    </div>
+    <div class="grp">
+      <span class="lbl">Kurallar</span>
+      <div class="seg four" id="ruleSeg" role="group" aria-label="Kurallar">
+        <button data-rule="fiba">FIBA</button><button data-rule="nba">NBA</button><button data-rule="short">4×8</button><button data-rule="x3">3x3</button>
+      </div>
+      <p class="sub" id="ruleDesc"></p>
     </div>
     <div class="grp">
       <span class="lbl">Skorbord sırası</span>
@@ -441,6 +451,7 @@ $("sheet").addEventListener("click",e=>{
   if(e.target===$("sheet"))return closeSheet();
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.themeV){ui.theme=b.dataset.themeV;applyTheme();saveUI();return}
+  if(b.dataset.rule){setRules(b.dataset.rule);return}
   if(b.dataset.list){
     const arr=b.dataset.list==="ordBoard"?ui.board:ui.sections,i=+b.dataset.i,j=i+ +b.dataset.dir;
     [arr[i],arr[j]]=[arr[j],arr[i]];applyLayout();saveUI();
@@ -808,9 +819,29 @@ function fxStat(kind,b,team,extra){
 playIntro();
 
 /* ---------- Skorbord ---------- */
-const PERIOD_MS=10*60*1000, KEY="skorboard-v1";
-const fresh=()=>({score:[0,0],fouls:[0,0],to:[5,5],names:["Ev Sahibi","Deplasman"],clock:PERIOD_MS,shot:24000,shotOn:true,q:1,poss:0});
+/* Kural ön ayarları. q: periyot sayısı, min/ot: periyot ve uzatma (dk; 0 = süresiz uzatma),
+   shot/reset: hücum süresi ve kısa hücum (sn), to: takım başına mola, bonus: periyotta kaçıncı faulde bonus,
+   otFouls: uzatmada takım faulleri ("carry" = 4. periyottan devam, FIBA) ya da sıfırlanır (otBonus ile),
+   three: üçlük var mı, win: bu sayıya ilk ulaşan kazanır, out: oyuncu kaçıncı faulde çıkar (0 = çıkmaz). */
+const RULES={
+  fiba:{name:"FIBA",q:4,min:10,ot:5,shot:24,reset:14,to:5,bonus:5,otFouls:"carry",three:true,out:5,
+    desc:"4×10 dk, uzatma 5 dk. Hücum 24/14 sn. Periyotta 5. faulde bonus, uzatmada 4. periyodun faulleri sürer."},
+  nba:{name:"NBA",q:4,min:12,ot:5,shot:24,reset:14,to:7,bonus:5,otFouls:"reset",otBonus:4,three:true,out:6,
+    desc:"4×12 dk, uzatma 5 dk. Hücum 24/14 sn, 7 mola. Periyotta 5. faulde, uzatmada 4. faulde bonus. Oyuncu 6. faulde çıkar."},
+  short:{name:"4×8",q:4,min:8,ot:5,shot:24,reset:14,to:5,bonus:5,otFouls:"carry",three:true,out:5,
+    desc:"4×8 dk, uzatma 5 dk. Diğer kurallar FIBA gibi."},
+  x3:{name:"3x3",q:1,min:10,ot:0,shot:12,reset:12,to:1,bonus:7,otFouls:"carry",three:false,win:21,out:0,
+    desc:"Tek periyot 10 dk, hücum 12 sn, 1 mola. Sayılar 1 ve 2 (yay dışı 2). 7. faulde bonus. 21 sayıya ilk ulaşan kazanır; berabere biterse uzatmada ilk 2 sayıyı atan kazanır."}
+};
+const KEY="skorboard-v1";
+const rulesOf=k=>RULES[k]||RULES.fiba;
+const fresh=(rules="fiba")=>{const r=rulesOf(rules);return {rules,score:[0,0],fouls:[0,0],to:[r.to,r.to],names:["Ev Sahibi","Deplasman"],clock:r.min*60000,shot:r.shot*1000,shotOn:true,q:1,poss:0}};
 let s=Object.assign(fresh(),store.get(KEY,{})||{});
+if(!RULES[s.rules])s.rules="fiba";
+const R=()=>rulesOf(s.rules);
+const isOT=q=>q>R().q;
+const periodMs=q=>(isOT(q)?R().ot:R().min)*60000;
+const bonusAt=()=>isOT(s.q)&&R().otFouls==="reset"?R().otBonus:R().bonus;
 let running=false,last=0,raf=0;
 const save=()=>store.set(KEY,s);
 const teamName=t=>s.names[t]||(t?"Deplasman":"Ev Sahibi");
@@ -858,8 +889,8 @@ function render(){
     $("mv"+t).textContent=s.score[t];
     $("mn"+t).textContent=teamName(t);
     $("fouls"+t).textContent=s.fouls[t];
-    $("fouls"+t).classList.toggle("warn",s.fouls[t]>=5);
-    $("bonus"+t).classList.toggle("on",s.fouls[1-t]>=5);
+    $("fouls"+t).classList.toggle("warn",s.fouls[t]>=bonusAt());
+    $("bonus"+t).classList.toggle("on",s.fouls[1-t]>=bonusAt());
     $("to"+t).textContent=s.to[t];
     $("to"+t).classList.toggle("warn",s.to[t]===0);
     if(document.activeElement!==$("name"+t)) $("name"+t).value=s.names[t];
@@ -873,7 +904,10 @@ function render(){
   $("shot").classList.toggle("off",!s.shotOn);
   $("shotSw").setAttribute("aria-checked",s.shotOn);
   $("s24").disabled=$("s14").disabled=!s.shotOn;
-  $("q").textContent=s.q>4?"UZ"+(s.q-4):s.q;
+  $("s24").textContent="Hücum "+R().shot;$("s14").textContent="Hücum "+R().reset;$("s14").hidden=R().reset===R().shot;
+  $("q").textContent=isOT(s.q)?"UZ"+(s.q-R().q):s.q;
+  document.querySelectorAll('.btns [data-add="3"]').forEach(b=>b.hidden=!R().three);
+  document.body.classList.toggle("no3",!R().three);
   for(const id of ["go","mgo"]){$(id).textContent=running?"Durdur":"Başlat";$(id).classList.toggle("stop",running)}
   $("runDot").classList.toggle("on",running);
   const p=$("poss").children;p[0].classList.toggle("on",s.poss===0);p[1].classList.toggle("on",s.poss===1);
@@ -888,13 +922,18 @@ function tick(now){
 }
 function toggle(){
   if(!running&&s.clock===0) return;
-  if(!running&&s.shot===0) s.shot=24000;
+  if(!running&&s.shot===0) s.shot=R().shot*1000;
   running=!running;
   if(running){last=performance.now();raf=requestAnimationFrame(tick);keepAwake()}else{cancelAnimationFrame(raf);save()}
   render();
 }
 function bump(t){for(const el of [$("score"+t),$("mv"+t)]){el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")}}
-function add(t,n){s.score[t]=Math.max(0,s.score[t]+n);if(n>0)bump(t);save();render()}
+function add(t,n){
+  const before=s.score[t];
+  s.score[t]=Math.max(0,s.score[t]+n);if(n>0)bump(t);save();render();
+  const w=R().win;
+  if(w&&before<w&&s.score[t]>=w){if(running)toggle();beep();toast(teamName(t)+" "+w+" sayıya ulaştı. Maç bitti.",false)}
+}
 
 document.querySelectorAll(".team").forEach(sec=>{
   const t=+sec.dataset.t;
@@ -909,15 +948,33 @@ document.querySelectorAll(".team").forEach(sec=>{
 $("go").onclick=toggle;$("mgo").onclick=toggle;
 $("m60").onclick=()=>{s.clock=Math.max(0,s.clock-60000);save();render()};
 $("m1").onclick=()=>{s.clock=Math.max(0,s.clock-1000);save();render()};
-$("p1").onclick=()=>{s.clock=Math.min(s.q>4?5*60000:PERIOD_MS,s.clock+1000);save();render()};
-$("shotSw").onclick=()=>{s.shotOn=!s.shotOn;s.shot=24000;save();render()};
-$("s24").onclick=()=>{s.shot=24000;render()};
-$("s14").onclick=()=>{s.shot=14000;render()};
+$("p1").onclick=()=>{s.clock=Math.min(periodMs(s.q),s.clock+1000);save();render()};
+$("shotSw").onclick=()=>{s.shotOn=!s.shotOn;s.shot=R().shot*1000;save();render()};
+$("s24").onclick=()=>{s.shot=R().shot*1000;render()};
+$("s14").onclick=()=>{s.shot=R().reset*1000;render()};
 function setQ(q){
-  q=Math.max(1,Math.min(8,q));if(q===s.q)return;
+  // Süresiz uzatmada (3x3) periyot ilerlemez; maç berabereyse ilk 2 sayı oynanır.
+  q=Math.max(1,Math.min(R().ot?R().q+4:R().q,q));if(q===s.q)return;
   if(running)toggle();
-  s.q=q;s.clock=q>4?5*60*1000:PERIOD_MS;s.shot=24000;s.fouls=[0,0];save();render();
+  // FIBA: uzatmalar 4. periyodun devamı sayılır, takım faulleri sıfırlanmaz.
+  const keepFouls=isOT(q)&&q>s.q&&R().otFouls==="carry";
+  s.q=q;s.clock=periodMs(q);s.shot=R().shot*1000;if(!keepFouls)s.fouls=[0,0];save();render();
 }
+/* Kurallar: maç başlamadıysa hemen uygulanır, başladıysa saat ve molalar korunur, yeni süreler sonraki periyotta başlar. */
+function untouched(){return !running&&s.q===1&&!s.score[0]&&!s.score[1]&&!s.fouls[0]&&!s.fouls[1]&&s.clock===periodMs(1)}
+function renderRules(){
+  document.querySelectorAll("#ruleSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.rule===s.rules));
+  $("ruleDesc").textContent=R().desc;
+  $("ruleHelp").textContent=R().name+": "+R().desc.split(". ")[0];
+  $("shotHelp").innerHTML=R().reset===R().shot?"<kbd>R</kbd> hücum "+R().shot:"<kbd>R</kbd> hücum "+R().shot+" · <kbd>T</kbd> "+R().reset;
+}
+function setRules(k){
+  if(!RULES[k]||k===s.rules)return;
+  if(untouched()){const names=s.names,shotOn=s.shotOn,poss=s.poss;s=fresh(k);s.names=names;s.shotOn=shotOn;s.poss=poss;undo.length=0}
+  else{s.rules=k;s.q=Math.min(s.q,R().ot?R().q+4:R().q);toast(R().name+" kuralları: yeni süreler bir sonraki periyotta başlar",false)}
+  save();render();renderRules();renderPlayers();
+}
+renderRules();
 $("qp").onclick=()=>setQ(s.q+1);
 $("qm").onclick=()=>setQ(s.q-1);
 const flip=()=>{s.poss=1-s.poss;save();render()};
@@ -928,7 +985,7 @@ const wrap=$("resetWrap");
 wrap.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.id==="reset"){wrap.innerHTML='<button id="yes" class="go stop">Evet, sıfırla</button><button id="no">Vazgeç</button>';return}
-  if(b.id==="yes"){if(running)toggle();const names=s.names,shotOn=s.shotOn;s=fresh();s.names=names;s.shotOn=shotOn;undo.length=0;save();render();resetPlayerStats();toast("Maç sıfırlandı",false)}
+  if(b.id==="yes"){if(running)toggle();const names=s.names,shotOn=s.shotOn;s=fresh(s.rules);s.names=names;s.shotOn=shotOn;undo.length=0;save();render();resetPlayerStats();toast("Maç sıfırlandı",false)}
   wrap.innerHTML='<button class="reset" id="reset">Maçı sıfırla</button>';
 });
 
@@ -939,9 +996,10 @@ document.addEventListener("keydown",e=>{
   const k=e.key.toLowerCase();
   const map={q:[0,1],w:[0,2],e:[0,3],i:[1,1],o:[1,2],p:[1,3]};
   if(e.code==="Space"){e.preventDefault();toggle()}
+  else if(map[k]&&map[k][1]===3&&!R().three){}
   else if(map[k]){const [t,n]=map[k];record(teamName(t)+" +"+n+" sayı");add(t,n)}
-  else if(k==="r"&&s.shotOn){s.shot=24000;render()}
-  else if(k==="t"&&s.shotOn){s.shot=14000;render()}
+  else if(k==="r"&&s.shotOn){s.shot=R().shot*1000;render()}
+  else if(k==="t"&&s.shotOn){s.shot=R().reset*1000;render()}
   else if(k==="a") flip();
 });
 
@@ -1058,13 +1116,13 @@ function renderPlayers(){
     if(!el){el=document.createElement("article");el.className="pcard";el.dataset.id=id;el.innerHTML=cardHTML();}
     if(plist.children[i]!==el) plist.insertBefore(el,plist.children[i]||null);
     el.classList.toggle("t1",p.team===1);
-    el.classList.toggle("out",p.foul>=5);
+    el.classList.toggle("out",!!R().out&&p.foul>=R().out);
     el.querySelector(".jersey").textContent=p.no||"–";
     el.querySelector(".nmtxt").textContent=p.name||"Oyuncu";
     el.querySelector(".tmtxt").textContent=teamName(p.team);
     el.querySelector('[data-v="pts"]').textContent=p.pts;
     for(const [k] of STATS) el.querySelector('[data-v="'+k+'"]').textContent=p[k]||0;
-    el.querySelector('[data-st="foul"]').classList.toggle("warn",p.foul>=5);
+    el.querySelector('[data-st="foul"]').classList.toggle("warn",!!R().out&&p.foul>=R().out);
     el.querySelector(".flag").hidden=p.foul<5;
     const open=openId===id&&!readOnly;
     el.querySelector(".edit").hidden=!open;
