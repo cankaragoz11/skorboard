@@ -2,6 +2,8 @@
 
 ## Yayınlanmadı / Unreleased
 
+## 1.4.0 - 2026-12-23
+
 - **Seyirci ekranı:** bilgisayarda üstteki **Seyirci ekranı** düğmesi büyük bir skor penceresi açar. Televizyona ya da projeksiyona sürükle, tam ekran için tıkla; skor, saat, hücum süresi, faul, mola ve top hakkı anında görünür. İki pencere aynı bilgisayarda ve aynı tarayıcıda olmalı.
 - **İnternetsiz çalışır ve uygulama gibi kurulur:** bir kez açtıktan sonra internet olmayan salonda da açılır, yazı tipleri ve 3D animasyonlar dahil. Bağlantı çok yavaşsa 3 saniye sonra kayıtlı sürümü açar. Telefonda "Ana ekrana ekle" ile kurulur.
 - **Ses ve titreşim ayarları:** ses düzeyi (kısık, normal, yüksek), korna, efekt sesleri ve titreşim ayrı ayrı açılıp kapanır. İstersen oyun saatinin ve hücum süresinin son 5 saniyesinde bip çalar.
