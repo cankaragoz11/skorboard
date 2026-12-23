@@ -46,6 +46,16 @@ Animasyonlar dokunmayı engellemez, maç akarken istatistik girmeye devam edersi
 
 > İnternetin zayıf olduğu salonlar için: `app/index.html` dosyasını indirip tarayıcıda açman yeterli. 3D animasyonlar için ilk açılışta internet gerekir (Three.js ve yazı tipleri CDN'den yüklenir).
 
+## 🗂️ Maç bitince
+
+**Maçı sıfırla > Kaydet, sıfırla** dersen maç **Geçmiş**'e girer: periyot skorları ve oyuncu istatistikleriyle. Oradan:
+
+- **Skor görseli:** takım grubuna atmalık bir resim (skor, periyotlar, en skorerler).
+- **Excel tablosu:** oyuncu istatistikleri CSV olarak.
+- **Kadroyu yükle:** aynı oyuncularla yeni maça sıfırdan başla.
+
+Geçmiş yalnızca kendi tarayıcında durur, en yeni 60 maç saklanır.
+
 ## 📱 Ekranlar
 
 | Skor | Oyuncular | Aydınlık tema | Ayarlar |
@@ -113,7 +123,7 @@ Aynı butona 0,4 saniye içinde ikinci kez dokunmak "geri al" anlamına gelir. �
 <details>
 <summary><b>Yazılımcılar için</b></summary>
 
-Derleme adımı yok. Uygulama tek dosya: [`app/index.html`](app/index.html). Tanıtım sayfası: [`index.html`](index.html).
+Uygulama tek dosya: [`app/index.html`](app/index.html). Testler: `npm ci && npx playwright install chromium && npm test`. Tanıtım sayfası: [`index.html`](index.html).
 
 ```bash
 git clone https://github.com/Cafu1107/skorboard
@@ -128,7 +138,7 @@ python -m http.server 8000   # http://localhost:8000/app/
 
 ## 🇬🇧 English
 
-**Skorboard** is a basketball scoreboard built for courtside use on a phone: game clock, rule presets (FIBA 4×10, NBA 4×12, 4×8 and 3x3 with a 12 s shot clock and a 21-point win), shot clock (can be switched off), team fouls with bonus, timeouts, possession arrow and per-player stats (points, assists, rebounds, steals, blocks, fouls). A three-pointer triggers a 3D hoop animation (Three.js), a foul blows a synthesized whistle. Double-tap any stat to take it back, or use **Undo**. Light and dark themes, rearrangeable layout. One HTML file, no account. Data stays in your browser. The UI is in Turkish.
+**Skorboard** is a basketball scoreboard built for courtside use on a phone: game clock, rule presets (FIBA 4×10, NBA 4×12, 4×8 and 3x3 with a 12 s shot clock and a 21-point win), shot clock (can be switched off), team fouls with bonus, timeouts, possession arrow and per-player stats (points, assists, rebounds, steals, blocks, fouls). A three-pointer triggers a 3D hoop animation (Three.js), a foul blows a synthesized whistle. Double-tap any stat to take it back, or use **Undo**. Finished games are kept in a history with quarter scores and box scores; share a score image, export the stats as CSV, or load the same roster into the next game. Light and dark themes, rearrangeable layout. One HTML file, no account. Data stays in your browser. The UI is in Turkish.
 
 **[Open the scoreboard →](https://cafu1107.github.io/skorboard/app/)**
 

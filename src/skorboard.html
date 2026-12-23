@@ -106,8 +106,9 @@ kbd{font-family:var(--f-led);background:var(--btn);border:1px solid var(--line);
 .chips button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .chips .n{font-family:var(--f-led);opacity:.7;margin-left:4px}
 .addrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shares{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 8px}
 .share{width:100%;margin-top:8px}
-.sharetext{width:100%;margin-top:8px;font:inherit;font-size:.9rem;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.sharetext{grid-column:1/-1;width:100%;margin-top:8px;font:inherit;font-size:.9rem;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
 .addrow button{font-size:1rem;background:transparent;border-style:dashed;color:var(--c);border-color:color-mix(in srgb,var(--c) 55%,transparent)}
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
 .pcard{--c:var(--home);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0;box-shadow:inset 4px 0 0 var(--c)}
@@ -177,6 +178,7 @@ kbd{font-family:var(--f-led);background:var(--btn);border:1px solid var(--line);
 .gtab tr.a th:first-child{color:var(--away)}
 .gops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .gops button{font-size:.9rem;padding:10px 8px}
+.gops .wide{grid-column:1/-1}
 
 /* Ayarlar paneli */
 .sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,15,.5);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s var(--ease),visibility 0s .2s}
@@ -377,7 +379,7 @@ kbd{font-family:var(--f-led);background:var(--btn);border:1px solid var(--line);
     <button class="home" data-new="0">+ Ev sahibine oyuncu</button>
     <button class="away" data-new="1">+ Deplasmana oyuncu</button>
   </div>
-  <button class="share" id="shareBtn">Maç özetini kopyala</button>
+  <div class="shares"><button class="share" id="shareBtn">Maç özetini kopyala</button><button class="share" id="cardBtn">Skor görseli</button></div>
 </section>
 </main>
 
@@ -1302,7 +1304,7 @@ function gameHTML(g){
     const list=[...g.players].sort((a,b)=>a.team-b.team||b.pts-a.pts);
     body=`<div class="gbody"><div class="gscroll"><table class="gtab"><thead><tr><th></th>${line.map((x,i)=>`<th scope="col">${perName(i+1,r.q)}</th>`).join("")}<th scope="col">Toplam</th></tr></thead><tbody>${row(0)}${row(1)}</tbody></table></div>
     ${list.length?`<div class="gscroll"><table class="gtab"><thead><tr><th>Oyuncu</th>${heads.map(h=>`<th scope="col">${h[1]}</th>`).join("")}</tr></thead><tbody>${list.map(p=>`<tr class="${p.team?"a":"h"}"><th scope="row">${p.no?"#"+esc(p.no)+" ":""}${esc(p.name)}</th>${heads.map(h=>`<td${h[0]==="pts"?' class="sum"':""}>${+p[h[0]]||0}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:""}
-    <div class="gops"><button data-g="copy">Özeti kopyala</button><button data-g="roster"${g.players.length&&!readOnly?"":" disabled"}>Kadroyu yükle</button><button class="del" data-g="del">Maçı sil</button></div></div>`;
+    <div class="gops"><button data-g="card">Skor görseli</button><button data-g="copy">Özeti kopyala</button><button data-g="csv"${g.players.length?"":" disabled"}>Excel tablosu</button><button data-g="roster"${g.players.length&&!readOnly?"":" disabled"}>Kadroyu yükle</button><button class="del wide" data-g="del">Maçı sil</button></div></div>`;
   }
   return `<li class="game" data-id="${esc(g.id)}"><button class="ghead" data-g="open" aria-expanded="${open}"><span class="gt">${esc(g.names[0])}</span><span class="gs">${g.score[0]} - ${g.score[1]}</span><span class="gt r">${esc(g.names[1])}</span><span class="gd">${when} · ${r.name}</span></button>${body}</li>`;
 }
@@ -1311,6 +1313,78 @@ function renderGames(){
   $("histSub").textContent=list.length?"Bu cihazda kayıtlı. Ayrıntı için maça dokun.":"Henüz kayıtlı maç yok. Maç bitince \"Maçı sıfırla\" ve ardından \"Kaydet, sıfırla\" de.";
   $("games").innerHTML=list.map(gameHTML).join("");
 }
+/* Dışa aktarma: oyuncu tablosu (Türkçe Excel ";" ve BOM ister) ve paylaşılacak skor görseli. */
+const csvCell=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function gameCSV(g){
+  const rows=[["Takım","No","Oyuncu","Sayı",...STATS.map(x=>x[1])]];
+  for(const p of g.players)rows.push([g.names[p.team],p.no,p.name,p.pts,...STATS.map(([k])=>p[k])]);
+  return rows.map(r=>r.map(csvCell).join(";")).join("\r\n")+"\r\n";
+}
+function fileName(g,ext){
+  const d=new Date(g.at),day=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,"0")).join("-");
+  const names=g.names.join("-").replace(/[^\p{L}\p{N}-]+/gu,"_").slice(0,40);
+  return "skorboard-"+day+"-"+names+"."+ext;
+}
+// Telefonda paylaşım menüsü açılır; bilgisayarda ya da desteklenmiyorsa dosya iner.
+async function sendFile(blob,name,done){
+  const file=new File([blob],name,{type:blob.type});
+  if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});return}catch(e){if(e.name==="AbortError")return}
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(done,false);
+}
+async function shareCard(g){
+  const css=getComputedStyle(document.documentElement),font=n=>css.getPropertyValue(n).trim();
+  const LED=font("--f-led"),HEAD=font("--f-display"),BODY=font("--f-body");
+  try{await Promise.all([`700 80px ${LED}`,`700 80px ${HEAD}`,`500 30px ${BODY}`].map(f=>document.fonts.load(f)))}catch(e){}
+  const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;
+  const x=c.getContext("2d"),HOME="#ff7a1a",AWAY="#3aa0ff",NUM="#ffb020",FG="#eef1f5",MUTED="#8b95a3";
+  const text=(v,px,py,f,color,align="center",max)=>{
+    x.font=f;x.fillStyle=color;x.textAlign=align;v=String(v);
+    if(max&&x.measureText(v).width>max){while(v.length>1&&x.measureText(v+"…").width>max)v=v.slice(0,-1);v+="…"}
+    x.fillText(v,px,py);
+  };
+  x.fillStyle="#0b0d10";x.fillRect(0,0,W,H);
+  x.fillStyle=HOME;x.fillRect(0,0,W/2,14);x.fillStyle=AWAY;x.fillRect(W/2,0,W/2,14);
+  const r=rulesOf(g.rules);
+  text("SKORBOARD",W/2,110,`700 44px ${HEAD}`,FG);
+  text(new Date(g.at).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"})+"  ·  "+r.name,W/2,162,`500 30px ${BODY}`,MUTED);
+  [[0,W/4+20,HOME],[1,W*3/4-20,AWAY]].forEach(([t,cx,col])=>{
+    text(g.names[t].toLocaleUpperCase("tr"),cx,270,`700 54px ${HEAD}`,col,"center",450);
+    x.fillStyle="#14181e";x.beginPath();x.roundRect(cx-225,305,450,270,24);x.fill();
+    text(g.score[t],cx,515,`700 210px ${LED}`,NUM);
+  });
+  let y=655;
+  const line=lineScore(g);
+  if(line.length>1){
+    const left=420,step=Math.min(110,(W-80-left)/(line.length+1));
+    line.forEach((q,i)=>text(perName(i+1,r.q),left+step*i,y,`500 26px ${BODY}`,MUTED));
+    for(const t of [0,1]){
+      const yy=y+58+t*58;
+      text(g.names[t],90,yy,`700 34px ${HEAD}`,t?AWAY:HOME,"left",270);
+      line.forEach((q,i)=>text(q[t],left+step*i,yy,`700 36px ${LED}`,FG));
+      text(g.score[t],W-90,yy,`700 40px ${LED}`,NUM,"right");
+    }
+    y+=205;
+  }
+  const top=[...g.players].filter(p=>p.pts>0).sort((a,b)=>b.pts-a.pts).slice(0,5);
+  if(top.length){
+    text("EN SKORERLER",90,y+20,`700 34px ${HEAD}`,MUTED,"left");
+    top.forEach((p,i)=>{
+      const yy=y+90+i*68,col=p.team?AWAY:HOME;
+      x.fillStyle=col;x.fillRect(90,yy-32,8,42);
+      text((p.no?"#"+p.no+"  ":"")+p.name,120,yy,`700 38px ${HEAD}`,FG,"left",470);
+      const extra=STATS.filter(([k])=>k!=="foul"&&p[k]).slice(0,2).map(([k,n])=>p[k]+" "+n.toLocaleLowerCase("tr")).join(", ");
+      text(extra,W-200,yy,`500 26px ${BODY}`,MUTED,"right",330);
+      text(p.pts,W-90,yy,`700 46px ${LED}`,NUM,"right");
+    });
+  }
+  text("cafu1107.github.io/skorboard",W/2,H-50,`500 26px ${BODY}`,MUTED);
+  const blob=await new Promise(ok=>c.toBlob(ok,"image/png"));
+  if(blob)await sendFile(blob,fileName(g,"png"),"Görsel indirildi");else toast("Görsel hazırlanamadı",false);
+}
+$("cardBtn").onclick=()=>shareCard(snapshot());
 // Eski maçın kadrosunu sıfır istatistikle bu maça getirir. Süren maçın oyuncularını silmemek için önce sıfırlanmış olmalı.
 function loadRoster(g){
   if(s.score[0]||s.score[1]||Object.values(players).some(p=>p.pts||STATS.some(([k])=>p[k]))){toast("Önce süren maçı sıfırla",false);return}
@@ -1332,6 +1406,8 @@ $("hist").addEventListener("click",e=>{
   const act=b.dataset.g;
   if(act==="open"){openGame=openGame===id?null:id;renderGames();$("games").querySelector('[data-id="'+id+'"] .ghead').focus()}
   else if(act==="copy")copyText(summary(g,true),b);
+  else if(act==="card")shareCard(g);
+  else if(act==="csv")sendFile(new Blob(["\ufeff"+gameCSV(g)],{type:"text/csv"}),fileName(g,"csv"),"Tablo indirildi");
   else if(act==="roster")loadRoster(g);
   else if(act==="del"){
     if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="Emin misin? Sil";return}

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const APP = pathToFileURL(fileURLToPath(new URL("../app/index.html", import.meta.url))).href;
@@ -83,6 +84,34 @@ test("the roster of an old game comes back with zeroed stats", async ({ page }) 
   await expect(card.locator(".nmtxt")).toHaveText('Can <b>"5"</b>');
   await expect(card.locator(".jersey")).toHaveText("7");
   await expect(card.locator('[data-v="pts"]')).toHaveText("0");
+});
+
+test("score image and player table download", async ({ page, isMobile }) => {
+  // Phones open the share menu instead; without one the file is downloaded.
+  if (isMobile) await page.evaluate(() => { navigator.canShare = () => false; });
+  await view(page, "Oyuncular");
+  const card = page.locator(".pcard").first();
+  await card.getByRole("button", { name: "Oyuncuyu düzenle" }).click();
+  await card.getByLabel("Oyuncu adı").fill("=1+1;x");
+  await card.locator('[data-pts="1"]').click();
+  await finish(page);
+  await page.getByRole("button", { name: "Geçmiş" }).click();
+
+  let wait = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Excel tablosu" }).click();
+  let file = await wait;
+  expect(file.suggestedFilename()).toMatch(/^skorboard-\d{4}-\d\d-\d\d-Ev_Sahibi-Deplasman\.csv$/);
+  const csv = await readFile(await file.path(), "utf8");
+  expect(csv.startsWith("\ufeffTakım;No;Oyuncu;Sayı;Asist")).toBe(true);
+  // A name that looks like a formula stays text in Excel.
+  expect(csv).toContain(`Ev Sahibi;;"'=1+1;x";1;0`);
+
+  wait = page.waitForEvent("download");
+  await page.locator(".game").getByRole("button", { name: "Skor görseli" }).click();
+  file = await wait;
+  const png = await readFile(await file.path());
+  expect(png.readUInt32BE(16)).toBe(1080);
+  expect(png.readUInt32BE(20)).toBe(1350);
 });
 
 test("a game started in an older version still opens", async ({ page }) => {
