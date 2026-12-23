@@ -44,7 +44,7 @@ Animasyonlar dokunmayı engellemez, maç akarken istatistik girmeye devam edersi
 2. Takım adlarına dokunup değiştir, **Oyuncular** sekmesinden oyuncu ekle.
 3. **Başlat**'a bas. Maç bilgileri tarayıcında kalır, sayfayı kapatsan da kaybolmaz.
 
-> İnternetin zayıf olduğu salonlar için: `app/index.html` dosyasını indirip tarayıcıda açman yeterli. 3D animasyonlar için ilk açılışta internet gerekir (Three.js ve yazı tipleri CDN'den yüklenir).
+> **Salonda internet yok mu?** Skorbordu internet varken bir kez aç, sonra çevrimdışı da açılır. Telefonda tarayıcı menüsünden **Ana ekrana ekle** dersen uygulama gibi durur. iPhone'da ana ekrandaki kopya kendi hafızasını kullanır; Safari'deki maç orada görünmez.
 
 ## 🗂️ Maç bitince
 

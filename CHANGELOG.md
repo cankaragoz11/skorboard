@@ -2,6 +2,7 @@
 
 ## Yayınlanmadı / Unreleased
 
+- **İnternetsiz çalışır ve uygulama gibi kurulur:** bir kez açtıktan sonra internet olmayan salonda da açılır, yazı tipleri ve 3D animasyonlar dahil. Bağlantı çok yavaşsa 3 saniye sonra kayıtlı sürümü açar. Telefonda "Ana ekrana ekle" ile kurulur.
 - **Ses ve titreşim ayarları:** ses düzeyi (kısık, normal, yüksek), korna, efekt sesleri ve titreşim ayrı ayrı açılıp kapanır. İstersen oyun saatinin ve hücum süresinin son 5 saniyesinde bip çalar.
 - **Düzeltme:** saat işlerken sayfa yenilenir ya da kapanırsa süre artık son başlatma anına dönmüyor.
 - **Düzeltme:** skorbord sekmesi arkada kalınca süre bitse de korna çalmıyordu.
