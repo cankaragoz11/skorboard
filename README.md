@@ -46,6 +46,12 @@ Animasyonlar dokunmayı engellemez, maç akarken istatistik girmeye devam edersi
 
 > **Salonda internet yok mu?** Skorbordu internet varken bir kez aç, sonra çevrimdışı da açılır. Telefonda tarayıcı menüsünden **Ana ekrana ekle** dersen uygulama gibi durur. iPhone'da ana ekrandaki kopya kendi hafızasını kullanır; Safari'deki maç orada görünmez.
 
+## 📺 Seyirci ekranı
+
+Bilgisayarda üstteki **Seyirci ekranı** düğmesi yalnızca büyük skoru gösteren ikinci bir pencere açar. Televizyona ya da projeksiyona sürükle, tam ekran için tıkla. Skoru sen kendi penceresinden yönetirsin, seyirci düğme görmez. İki pencere aynı bilgisayarda ve aynı tarayıcıda olmalı; telefondan televizyona göndermez.
+
+<p align="center"><img src="assets/crowd-screen.png" alt="Seyirci ekranı: siyah zeminde büyük takım adları, skor 68-71, saat, hücum süresi, faul ve molalar" width="70%"></p>
+
 ## 🗂️ Maç bitince
 
 **Maçı sıfırla > Kaydet, sıfırla** dersen maç **Geçmiş**'e girer: periyot skorları ve oyuncu istatistikleriyle. Oradan:

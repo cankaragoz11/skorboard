@@ -22,7 +22,7 @@ const head = src.slice(0, at + "</style>\n".length);
 const body = src.slice(at + SEAM.length);
 
 const HEAD = `<!doctype html>
-<html lang="tr">
+<html lang="tr" data-site>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">

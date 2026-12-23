@@ -306,7 +306,7 @@ kbd{font-family:var(--f-led);background:var(--btn);border:1px solid var(--line);
 
 <header class="top">
   <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#e8742a" stroke="#3a1a06" stroke-width="4"/><g fill="none" stroke="#3a1a06" stroke-width="4"><path d="M50 4v92M4 50h92"/><path d="M18 16q26 34 0 68M82 16q-26 34 0 68"/></g></svg>Skorboard</div>
-  <div class="topbtns"><button class="setbtn" id="histBtn" aria-haspopup="dialog">Geçmiş</button><button class="setbtn" id="setBtn" aria-haspopup="dialog">⚙ Ayarlar</button></div>
+  <div class="topbtns"><button class="setbtn desk-only" id="scrBtn" title="Televizyon ya da projeksiyon için büyük skor penceresi" hidden>Seyirci ekranı</button><button class="setbtn" id="histBtn" aria-haspopup="dialog">Geçmiş</button><button class="setbtn" id="setBtn" aria-haspopup="dialog">⚙ Ayarlar</button></div>
 </header>
 
 <main class="app" id="app">
@@ -537,6 +537,11 @@ const EN={
   "Bölüm sırası (bilgisayar)":"Section order (computer)",
   "Açılış animasyonu":"Intro animation",
   "İstatistik ve +3 animasyonları":"Stat and +3 animations",
+  "Seyirci ekranı":"Crowd screen",
+  "Televizyon ya da projeksiyon için büyük skor penceresi":"Big score window for a TV or projector",
+  "Tarayıcı pencereyi engelledi. Bu site için açılır pencerelere izin ver.":"The browser blocked the window. Allow pop-ups for this site.",
+  "{n}. periyot":"Quarter {n}",
+  "{n}. uzatma":"Overtime {n}",
   "Ses ve titreşim":"Sound and vibration",
   "Ses düzeyi":"Volume",
   "Kısık":"Low",
@@ -1186,6 +1191,26 @@ function render(){
   for(const id of ["go","mgo"]){$(id).textContent=running?say("Durdur"):say("Başlat");$(id).classList.toggle("stop",running)}
   $("runDot").classList.toggle("on",running);
   const p=$("poss").children;p[0].classList.toggle("on",s.poss===0);p[1].classList.toggle("on",s.poss===1);
+  sendScreen();
+}
+/* Seyirci ekranı (ekran.html): aynı bilgisayardaki ikinci pencere. Durum BroadcastChannel ile gider; saat işlerken
+   pencere kendi sayar, buradan yalnızca değişiklikler ve saniyede bir düzeltme gönderilir. claude.ai kopyasında yok. */
+const SCREEN=document.documentElement.hasAttribute("data-site")&&/^https?:$/.test(location.protocol)&&"BroadcastChannel"in window?new BroadcastChannel("skorboard-screen"):null;
+const screenId=Math.random().toString(36).slice(2);let sent=null,sentKey="";
+function sendScreen(force){
+  if(!SCREEN)return;
+  const d={lang,names:[teamName(0),teamName(1)],score:s.score,fouls:s.fouls,to:s.to,poss:s.poss,bonusAt:bonusAt(),shotOn:s.shotOn,running,
+    period:isOT(s.q)?say("{n}. uzatma",{n:s.q-R().q}):R().q===1?"":say("{n}. periyot",{n:s.q})};
+  const at=Date.now(),key=JSON.stringify(d),gone=sent&&sent.running?at-sent.at:0;
+  const off=(a,b)=>Math.abs(Math.max(0,a-gone)-b)>120;
+  if(!force&&key===sentKey&&at-sent.at<(running?1000:Infinity)&&!off(sent.clock,s.clock)&&!off(sent.shot,s.shot))return;
+  sentKey=key;sent={...d,id:screenId,clock:s.clock,shot:s.shot,at};SCREEN.postMessage(sent);
+}
+if(SCREEN){
+  SCREEN.onmessage=e=>{if(e.data&&e.data.hello)sendScreen(true)};
+  addEventListener("pagehide",()=>SCREEN.postMessage({id:screenId,bye:1}));
+  $("scrBtn").hidden=false;
+  $("scrBtn").onclick=()=>{const w=window.open("ekran.html","skorboard-screen","popup,width=1120,height=630");w?w.focus():toast(say("Tarayıcı pencereyi engelledi. Bu site için açılır pencerelere izin ver."),false)};
 }
 const beep=()=>{SFX.horn();buzz([200,80,200])};
 function buzz(p){if(ui.haptic)try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}

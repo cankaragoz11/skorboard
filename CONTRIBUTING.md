@@ -10,6 +10,7 @@ node tools/build.mjs          # app/index.html'i yeniden üretir
 node tools/build.mjs --check  # güncel mi? (CI bunu çalıştırır)
 ```
 
+- `app/ekran.html` (seyirci ekranı) ve `app/sw.js` (internetsiz açılma) elle yazılır, üretilmez.
 - `index.html` tanıtım sayfasıdır, `assets/` ekran görüntüleri ve görsellerdir.
 
 ## Kurallar

@@ -15,7 +15,7 @@ test("opens offline with the running game, fonts and three.js", async ({ page, c
   await page.goto(APP);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.locator('.team[data-t="0"] [data-add="3"]').click();
-  const kept = await page.evaluate(async () => (await (await caches.open("skorboard-1")).keys()).map((r) => r.url));
+  const kept = await page.evaluate(async () => (await (await caches.open("skorboard-2")).keys()).map((r) => r.url));
   expect(kept).toEqual(expect.arrayContaining([APP, FONT, expect.stringContaining("three.min.js"), expect.stringContaining("fonts.googleapis.com")]));
   expect(kept.join()).not.toContain("cyrillic");
 

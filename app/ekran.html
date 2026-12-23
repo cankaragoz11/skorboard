@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<title>Seyirci ekranı · Skorboard</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Share+Tech+Mono&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+/* The big screen for the crowd: only what can be read from the last row. Always dark, no controls.
+   Sizes follow the smaller of width and height so 4:3 projectors and 16:9 TVs both fit. */
+:root{--u:min(1vw,1.78vh);--home:#ff7a1a;--away:#3fa9ff;--num:#ffb020;--red:#ff4a3d;--ok:#4cd07d;--fg:#eef1f5;--muted:#8b95a3;
+  --f-display:"Oswald","Arial Narrow",sans-serif;--f-led:"Share Tech Mono",ui-monospace,monospace;--f-body:"IBM Plex Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#000;color:var(--fg);overflow:hidden;font-family:var(--f-body)}
+body{cursor:pointer}
+body.full{cursor:none}
+main{height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:calc(var(--u)*2);padding:calc(var(--u)*3)}
+.team{text-align:center;min-width:0;color:var(--c)}
+.home{--c:var(--home)}.away{--c:var(--away)}
+.name{font:700 calc(var(--u)*5)/1.2 var(--f-display);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score{font:400 calc(var(--u)*23)/1 var(--f-led);color:var(--num);font-variant-numeric:tabular-nums}
+.score.three{font-size:calc(var(--u)*18);line-height:calc(var(--u)*23)}
+.meta{display:flex;justify-content:center;gap:calc(var(--u)*4);color:var(--fg);margin-top:calc(var(--u)*1.5)}
+.meta div{min-width:calc(var(--u)*9)}
+.lbl{display:block;font-size:calc(var(--u)*1.6);color:var(--muted)}
+.val{font:400 calc(var(--u)*5.5)/1.1 var(--f-led)}
+.val.warn{color:var(--red)}
+.bonus{display:inline-block;margin-top:calc(var(--u)*1.2);padding:.1em .6em;border-radius:.2em;background:var(--c);color:#000;font:700 calc(var(--u)*2.4)/1.35 var(--f-display);letter-spacing:.06em;visibility:hidden}
+.bonus.on{visibility:visible}
+.mid{text-align:center;min-width:calc(var(--u)*30)}
+.per{font:700 calc(var(--u)*3.4)/1.2 var(--f-display);color:var(--fg)}
+.clock{font:400 calc(var(--u)*12)/1.1 var(--f-led);color:var(--red);font-variant-numeric:tabular-nums}
+.clock.run{color:var(--ok)}
+.shot{display:inline-block;min-width:2.2em;margin-top:calc(var(--u)*1.5);font:400 calc(var(--u)*9)/1.15 var(--f-led);color:var(--num);border:calc(var(--u)*.3) solid #2a3038;border-radius:.14em;font-variant-numeric:tabular-nums}
+.shot.low{color:var(--red);border-color:var(--red)}
+.shot[hidden]{display:none}
+.poss{display:flex;justify-content:center;gap:calc(var(--u)*4);margin-top:calc(var(--u)*1.5);font-size:calc(var(--u)*4);line-height:1}
+.poss i{width:0;height:0;border:calc(var(--u)*1.8) solid transparent;opacity:.18}
+.poss .l{border-right-color:var(--home);border-left:0}.poss .r{border-left-color:var(--away);border-right:0}
+.poss i.on{opacity:1}
+.wait{position:fixed;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:#000;padding:24px}
+.wait[hidden]{display:none}
+.wait h1{margin:0;font:700 clamp(1.4rem,3.4vw,2.6rem)/1.2 var(--f-display)}
+.wait p{margin:0;color:var(--muted);font-size:clamp(1rem,1.6vw,1.3rem);max-width:46ch}
+.tip{position:fixed;left:50%;bottom:calc(var(--u)*1.2);transform:translateX(-50%);color:var(--muted);font-size:max(13px,calc(var(--u)*1.3));white-space:nowrap}
+body.full .tip,.wait:not([hidden])~.tip{display:none}
+@media (prefers-reduced-motion:no-preference){.score.up{animation:up .5s cubic-bezier(.23,1,.32,1)}@keyframes up{from{transform:scale(1.14);filter:brightness(1.6)}}}
+</style>
+</head>
+<body>
+<main id="board" aria-live="off">
+  <section class="team home"><div class="name" id="n0"></div><div class="score" id="s0">0</div>
+    <div class="meta"><div><span class="lbl" data-t="foul"></span><span class="val" id="f0"></span></div><div><span class="lbl" data-t="to"></span><span class="val" id="t0"></span></div></div><span class="bonus" id="b0">BONUS</span></section>
+  <section class="mid"><div class="per" id="per"></div><div class="clock" id="clock"></div><div class="shot" id="shot"></div><div class="poss" aria-hidden="true"><i class="l" id="p0"></i><i class="r" id="p1"></i></div></section>
+  <section class="team away"><div class="name" id="n1"></div><div class="score" id="s1">0</div>
+    <div class="meta"><div><span class="lbl" data-t="foul"></span><span class="val" id="f1"></span></div><div><span class="lbl" data-t="to"></span><span class="val" id="t1"></span></div></div><span class="bonus" id="b1">BONUS</span></section>
+</main>
+<div class="wait" id="wait" role="status"><h1 data-t="wait"></h1><p data-t="waitHow"></p></div>
+<div class="tip" data-t="full"></div>
+<script>
+/* The scoreboard window sends its state over a BroadcastChannel ("skorboard-screen"), so both windows must be
+   in the same browser on the same computer. Between messages this page runs the clocks itself. */
+const T={
+  tr:{foul:"Faul",to:"Mola",wait:"Skorbord bekleniyor",waitHow:"Bu bilgisayarda, aynı tarayıcıda skorbordu aç. Skor burada kendiliğinden görünür.",full:"Tam ekran için tıkla",title:"Seyirci ekranı · Skorboard"},
+  en:{foul:"Fouls",to:"Timeouts",wait:"Waiting for the scoreboard",waitHow:"Open the scoreboard in the same browser on this computer. The score appears here by itself.",full:"Click for full screen",title:"Crowd screen · Skorboard"}
+};
+const $=id=>document.getElementById(id);
+let lang="",m=null,from="",heard=0;
+function setLang(l){l=T[l]?l:"tr";if(l===lang)return;lang=l;document.documentElement.lang=l;document.title=T[l].title;document.querySelectorAll("[data-t]").forEach(e=>{e.textContent=T[l][e.dataset.t]})}
+let saved=null;try{saved=JSON.parse(localStorage.getItem("skorboard-ui")||"null")}catch(e){}
+setLang(saved&&saved.lang||(/^tr/i.test(navigator.language)?"tr":"en"));
+
+const put=(id,v)=>{const e=$(id);v=String(v);if(e.textContent!==v)e.textContent=v};
+function draw(){
+  for(const t of [0,1]){
+    const e=$("s"+t),up=e.textContent!==""&&m.score[t]>+e.textContent;
+    put("n"+t,m.names[t]);put("s"+t,m.score[t]);put("f"+t,m.fouls[t]);put("t"+t,m.to[t]);
+    e.classList.toggle("three",m.score[t]>99);
+    if(up){e.classList.remove("up");void e.offsetWidth;e.classList.add("up")}
+    $("f"+t).classList.toggle("warn",m.fouls[t]>=m.bonusAt);
+    $("b"+t).classList.toggle("on",m.fouls[1-t]>=m.bonusAt);
+    $("p"+t).classList.toggle("on",m.poss===t);
+  }
+  put("per",m.period);$("shot").hidden=!m.shotOn;clocks();
+}
+const fmt=ms=>{if(ms<60000)return(ms/1000).toFixed(1);const s=Math.ceil(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function clocks(){
+  let gone=m.running?Math.max(0,Date.now()-m.at):0;
+  gone=Math.min(gone,m.clock,m.shotOn?m.shot:Infinity); // both stop when either runs out
+  put("clock",fmt(m.clock-gone));$("clock").classList.toggle("run",m.running);
+  const s=Math.ceil((m.shot-gone)/1000);put("shot",s);$("shot").classList.toggle("low",s<=5);
+}
+(function loop(){if(m&&m.running)clocks();requestAnimationFrame(loop)})();
+
+const bc="BroadcastChannel"in window?new BroadcastChannel("skorboard-screen"):null;
+const ask=()=>bc&&bc.postMessage({hello:1});
+if(bc)bc.onmessage=({data:d})=>{
+  if(!d||!d.id)return;
+  if(from&&d.id!==from&&Date.now()-heard<12000)return; // a second scoreboard tab: keep the first
+  if(d.bye){from="";return}
+  from=d.id;heard=Date.now();m=d;setLang(d.lang);$("wait").hidden=true;draw();
+};
+ask();
+setInterval(()=>{ask();if(m&&Date.now()-heard>12000){m=null;from="";$("wait").hidden=false}},3000);
+
+document.addEventListener("click",()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})});
+document.addEventListener("keydown",e=>{if(e.key==="f"||e.key==="F"||e.key==="Enter"){e.preventDefault();document.body.click()}});
+document.addEventListener("fullscreenchange",()=>document.body.classList.toggle("full",!!document.fullscreenElement));
+let lock=null;
+async function awake(){try{lock=await navigator.wakeLock?.request("screen")}catch(e){}}
+awake();document.addEventListener("visibilitychange",()=>{if(!document.hidden)awake()});
+</script>
+</body>
+</html>
