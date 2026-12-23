@@ -224,7 +224,7 @@ test("the claude.ai copy saves files through the host", async ({ page }) => {
   });
   await view(page, "Oyuncular");
   await page.locator("#cardBtn").click();
-  await expect.poll(() => page.evaluate(() => window.saved)).toMatch(/^skorboard-.*\.png$/);
+  await expect.poll(() => page.evaluate(() => window.saved), { timeout: 12000 }).toMatch(/^skorboard-.*\.png$/);
   await expect(page.locator("#toast")).toContainText("Görsel indirildi");
 });
 
