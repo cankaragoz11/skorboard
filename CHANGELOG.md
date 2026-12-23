@@ -2,6 +2,8 @@
 
 ## Yayınlanmadı / Unreleased
 
+## 1.2.0 - 2026-12-23
+
 - **Geçmiş maçlar:** maç bitince "Maçı sıfırla" > "Kaydet, sıfırla" ile skor, periyot skorları ve oyuncu istatistikleri saklanır. Üstteki **Geçmiş** düğmesinden maça bak, özetini kopyala ya da sil.
 - **Kadroyu yükle:** eski bir maçın takım adlarını ve oyuncularını sıfır istatistikle yeni maça getirir.
 - **Skor görseli:** skor, periyotlar ve en skorer oyuncularla paylaşmaya hazır bir resim (telefonda paylaşım menüsü açılır, bilgisayarda iner).
