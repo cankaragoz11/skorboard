@@ -138,7 +138,7 @@ python -m http.server 8000   # http://localhost:8000/app/
 
 ## 🇬🇧 English
 
-**Skorboard** is a basketball scoreboard built for courtside use on a phone: game clock, rule presets (FIBA 4×10, NBA 4×12, 4×8 and 3x3 with a 12 s shot clock and a 21-point win), shot clock (can be switched off), team fouls with bonus, timeouts, possession arrow and per-player stats (points, assists, rebounds, steals, blocks, fouls). A three-pointer triggers a 3D hoop animation (Three.js), a foul blows a synthesized whistle. Double-tap any stat to take it back, or use **Undo**. Finished games are kept in a history with quarter scores and box scores; share a score image, export the stats as CSV, or load the same roster into the next game. Light and dark themes, rearrangeable layout. One HTML file, no account. Data stays in your browser. The UI is in Turkish.
+**Skorboard** is a basketball scoreboard built for courtside use on a phone: game clock, rule presets (FIBA 4×10, NBA 4×12, 4×8 and 3x3 with a 12 s shot clock and a 21-point win), shot clock (can be switched off), team fouls with bonus, timeouts, possession arrow and per-player stats (points, assists, rebounds, steals, blocks, fouls). A three-pointer triggers a 3D hoop animation (Three.js), a foul blows a synthesized whistle. Hold a points button to record a miss and get shooting percentages. Double-tap any stat to take it back, or use **Undo**. Finished games are kept in a history with quarter scores and box scores; share a score image, export the stats as CSV, or load the same roster into the next game. Light and dark themes, rearrangeable layout. One HTML file, no account. Data stays in your browser. The UI is in English and Turkish.
 
 **[Open the scoreboard →](https://cafu1107.github.io/skorboard/app/)**
 

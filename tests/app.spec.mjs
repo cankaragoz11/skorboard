@@ -147,6 +147,77 @@ test("a double tap takes back the points and the made shot", async ({ page }) =>
   expect(await page.evaluate(() => Object.values(players)[0].m2)).toBe(0);
 });
 
+test("every text has an English version", async ({ page }) => {
+  const source = await readFile(fileURLToPath(new URL("../src/skorboard.html", import.meta.url)), "utf8");
+  // Every string literal in the first argument of say(...), also in "a ? b : c", but not the compared ones.
+  const used = [...source.matchAll(/\bsay\(((?:"(?:[^"\\]|\\.)*"|[^"(){}])*)/g)]
+    .flatMap((m) => [...m[1].matchAll(/(===)?("(?:[^"\\]|\\.)*")/g)])
+    .filter((m) => !m[1]).map((m) => JSON.parse(m[2]));
+  expect(used.length).toBeGreaterThan(80);
+  const missing = await page.evaluate((keys) => {
+    const placeholders = (v) => (v.match(/\{\w+\}/g) || []).sort().join();
+    return [...keys.filter((k) => !(k in EN)), ...Object.keys(EN).filter((k) => placeholders(k) !== placeholders(EN[k]))];
+  }, [...new Set(used)]);
+  expect(missing).toEqual([]);
+});
+
+test("English: no Turkish left on any screen, and back again", async ({ page }) => {
+  const turkish = () => page.evaluate(() => {
+    const words = /[çğışöüÇĞİŞÖÜ]|\b(sayi|faul|mola|hücum|takim|oyuncu|kapat|periyot)\b/i;
+    const out = [];
+    for (const el of document.querySelectorAll("body *")) {
+      if (el.closest("script,style,[lang=tr]")) continue;
+      const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data.trim());
+      for (const v of [...own, el.getAttribute("aria-label"), el.title, el.placeholder, el.value]) if (v && words.test(v)) out.push(v);
+    }
+    return out;
+  });
+  await page.getByRole("button", { name: "Ayarlar" }).click();
+  await page.getByRole("button", { name: "English" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("#name0")).toHaveValue("Home");
+  for (const rule of ["NBA", "4×8", "3x3", "FIBA"]) {
+    await page.getByRole("button", { name: rule, exact: true }).click();
+    expect(await turkish(), rule).toEqual([]);
+  }
+  await page.getByRole("button", { name: "Close" }).click();
+  await view(page, "Players");
+  const card = page.locator(".pcard").first();
+  await card.locator('[data-pts="2"]').click();
+  await card.getByRole("button", { name: "Edit player" }).click();
+  await card.getByRole("button", { name: "3-pointer" }).click();
+  await expect(card.locator(".shoot")).toHaveText("2P 1/1 · 3P 0/1 · FG 50%");
+  await expect(page.locator("#toastMsg")).toHaveText("Player 1 3-pointer missed");
+  expect(await turkish()).toEqual([]);
+  expect(await page.evaluate(() => summary())).toContain("Player 1: 2 pts (2P 1/1 · 3P 0/1 · FG 50%)");
+  await view(page, "Score");
+  await page.getByRole("button", { name: "Reset game" }).click();
+  expect(await turkish()).toEqual([]);
+  await page.getByRole("button", { name: "Save & reset" }).click();
+  await page.getByRole("button", { name: "History" }).click();
+  expect(await turkish()).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+  await page.reload();
+  await expect(page.locator("#go")).toHaveText("Start");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Türkçe" }).click();
+  await expect(page.locator("#go")).toHaveText("Başlat");
+  await expect(page.locator("#setTitle")).toHaveText("Ayarlar");
+  await expect(page.locator("#name0")).toHaveValue("Ev Sahibi");
+  await expect(page.locator("#name0")).toHaveAttribute("aria-label", "Ev sahibi takım adı");
+});
+
+test.describe("first visit with an English browser", () => {
+  test.use({ locale: "en-US" });
+  test("starts in English, but people who used it before keep Turkish", async ({ page }) => {
+    await expect(page.locator("#go")).toHaveText("Start");
+    await page.evaluate(() => { localStorage.clear(); localStorage.setItem("skorboard-v1", JSON.stringify({ score: [2, 0] })); });
+    await page.reload();
+    await expect(page.locator("#go")).toHaveText("Başlat");
+  });
+});
+
 test("the claude.ai copy saves files through the host", async ({ page }) => {
   await page.evaluate(() => {
     window.claude = { use: async (n) => (n === "downloads" ? { save: async (f) => { window.saved = f.filename; } } : null) };

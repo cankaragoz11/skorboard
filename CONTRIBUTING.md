@@ -14,10 +14,10 @@ node tools/build.mjs --check  # güncel mi? (CI bunu çalıştırır)
 
 ## Kurallar
 
-- Arayüz Türkçe. Maç kuralları `RULES` nesnesinde; yeni bir kural eklerken açıklamasını (`desc`) da yaz ve README'deki tabloyu güncelle.
+- Arayüz Türkçe ve İngilizce. Metinleri koda Türkçe olarak `say("...")` ile yaz, İngilizcesini `EN` sözlüğüne ekle; test eksik kalanları bulur. Maç kuralları `RULES` nesnesinde; yeni bir kural eklerken açıklamasını (`desc`) da yaz ve README'deki tabloyu güncelle.
 - Veriler kullanıcının tarayıcısında kalır. Sunucu, hesap veya takip kodu ekleme.
 - Ekran görüntülerinde gerçek kişi adı kullanma; örnek adlar kullan.
 
 ## English
 
-`src/skorboard.html` is the source (it also runs as a claude.ai artifact, where players sync through the artifact database). `app/index.html` is generated from it with `node tools/build.mjs`; CI fails if it is out of date. Keep data in the browser: no servers, accounts or trackers.
+`src/skorboard.html` is the source (it also runs as a claude.ai artifact, where players sync through the artifact database). `app/index.html` is generated from it with `node tools/build.mjs`; CI fails if it is out of date. UI text is written in Turkish through `say("...")` with its English version in the `EN` dictionary. Keep data in the browser: no servers, accounts or trackers.
