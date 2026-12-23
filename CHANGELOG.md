@@ -2,6 +2,8 @@
 
 ## Yayınlanmadı / Unreleased
 
+## 1.3.0 - 2026-12-23
+
 - **English interface:** Ayarlar > Dil / Settings > Language. İlk açılışta tarayıcının dili seçilir; daha önce kullananlarda Türkçe kalır.
 - **Şut yüzdesi:** oyuncunun +1/+2/+3 düğmesine **basılı tutunca** (bilgisayarda sağ tık) kaçan atış yazılır. Kartta, geçmişte, maç özetinde ve Excel tablosunda "2S 3/7 · 3S 1/4 · SA 2/2 · saha içi %36" gibi görünür.
 - Oyuncu düzenlemede "Sayı −1" yerine 1, 2 ve 3 sayı ayrı ayrı geri alınır.
