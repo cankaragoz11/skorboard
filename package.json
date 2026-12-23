@@ -1,0 +1,13 @@
+{
+  "name": "skorboard",
+  "private": true,
+  "type": "module",
+  "description": "The app has no build dependencies; this file only runs the browser tests.",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.61.0"
+  }
+}
