@@ -114,6 +114,39 @@ test("score image and player table download", async ({ page, isMobile }) => {
   expect(png.readUInt32BE(20)).toBe(1350);
 });
 
+test("holding a points button records a miss and shows percentages", async ({ page }) => {
+  await view(page, "Oyuncular");
+  const card = page.locator(".pcard").first(), two = card.locator('[data-pts="2"]'), shoot = card.locator(".shoot");
+  await two.click();
+  await expect(shoot).toBeHidden(); // made shots alone would always read 100%
+  await page.waitForTimeout(450);
+  await two.click({ delay: 600 });
+  await expect(shoot).toHaveText("2S 1/2 · saha içi %50");
+  await expect(card.locator('[data-v="pts"]')).toHaveText("2");
+  await expect(page.locator("#mv0")).toHaveText("2");
+  await page.getByRole("button", { name: "Geri al" }).click();
+  await expect(shoot).toBeHidden();
+
+  await card.getByRole("button", { name: "Oyuncuyu düzenle" }).click();
+  await card.getByRole("button", { name: "3'lük" }).click();
+  await card.getByRole("button", { name: "Serbest atış" }).click();
+  await expect(shoot).toHaveText("2S 1/1 · 3S 0/1 · SA 0/1 · saha içi %50");
+  await card.getByRole("button", { name: "2 sayı" }).click();
+  await expect(shoot).toHaveText("3S 0/1 · SA 0/1 · saha içi %0");
+  await expect(page.locator("#mv0")).toHaveText("0");
+});
+
+test("a double tap takes back the points and the made shot", async ({ page }) => {
+  await view(page, "Oyuncular");
+  const card = page.locator(".pcard").first(), two = card.locator('[data-pts="2"]');
+  await two.click();
+  await page.waitForTimeout(450);
+  await two.click();
+  await two.click();
+  await expect(card.locator('[data-v="pts"]')).toHaveText("0");
+  expect(await page.evaluate(() => Object.values(players)[0].m2)).toBe(0);
+});
+
 test("the claude.ai copy saves files through the host", async ({ page }) => {
   await page.evaluate(() => {
     window.claude = { use: async (n) => (n === "downloads" ? { save: async (f) => { window.saved = f.filename; } } : null) };

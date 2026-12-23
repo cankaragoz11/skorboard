@@ -75,7 +75,7 @@ Geçmiş yalnızca kendi tarayıcında durur, en yeni 60 maç saklanır.
 | ⏱️ Maç | 👥 Oyuncular | 🎛️ Kullanım |
 |---|---|---|
 | Oyun saati (başlat, durdur, saniye düzelt, bitişte korna) | Sınırsız oyuncu, forma numarası, takım değiştirme | Telefonda alt sekmeler ve üstte sabit mini skor |
-| Kural seçimi: **FIBA** (4×10), **NBA** (4×12), **4×8** ya da **3x3** (12 sn hücum, 21 sayı) | Sayı, asist, ribaunt, top çalma, blok, faul | Aynı yere hızlıca iki kez dokun: değer geri gider |
+| Kural seçimi: **FIBA** (4×10), **NBA** (4×12), **4×8** ya da **3x3** (12 sn hücum, 21 sayı) | Sayı, asist, ribaunt, top çalma, blok, faul; basılı tutunca kaçan atış ve **şut yüzdesi** | Aynı yere hızlıca iki kez dokun: değer geri gider |
 | Hücum süresi (24/14, 3x3'te 12), aç/kapa anahtarı; periyotlar ve uzatmalar (UZ1, UZ2…) | Oyuncunun sayısı ve faulü takıma otomatik eklenir | Son 40 işlem için **Geri al** (Ctrl+Z) |
 | Takım faulü ve rakipte **BONUS** (FIBA'da uzatmada 4. periyodun faulleri sürer) | Faul sınırına ulaşan oyuncu (FIBA 5, NBA 6) "oyun dışı" işaretlenir | Takımların ve saatin yerini değiştir |
 | Mola sayacı, top hakkı oku | Takıma göre süzme | Aydınlık / karanlık / otomatik tema |

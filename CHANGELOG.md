@@ -2,6 +2,9 @@
 
 ## Yayınlanmadı / Unreleased
 
+- **Şut yüzdesi:** oyuncunun +1/+2/+3 düğmesine **basılı tutunca** (bilgisayarda sağ tık) kaçan atış yazılır. Kartta, geçmişte, maç özetinde ve Excel tablosunda "2S 3/7 · 3S 1/4 · SA 2/2 · saha içi %36" gibi görünür.
+- Oyuncu düzenlemede "Sayı −1" yerine 1, 2 ve 3 sayı ayrı ayrı geri alınır.
+
 ## 1.2.0 - 2026-12-23
 
 - **Geçmiş maçlar:** maç bitince "Maçı sıfırla" > "Kaydet, sıfırla" ile skor, periyot skorları ve oyuncu istatistikleri saklanır. Üstteki **Geçmiş** düğmesinden maça bak, özetini kopyala ya da sil.

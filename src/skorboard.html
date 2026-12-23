@@ -125,6 +125,8 @@ kbd{font-family:var(--f-led);background:var(--btn);border:1px solid var(--line);
 .editbtn[aria-expanded="true"]{background:var(--fg);color:var(--bg)}
 .ppts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .ppts button{padding:14px 4px;font-size:1.25rem}
+.ppts button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.shoot{font-size:.85rem;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums;margin-top:-4px}
 .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;background:var(--well);border-radius:10px}
 .tile .t{font-family:var(--f-body);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -176,6 +178,8 @@ kbd{font-family:var(--f-led);background:var(--btn);border:1px solid var(--line);
 .gtab .sum{font-weight:700;color:var(--num)}
 .gtab tr.h th:first-child{color:var(--home)}
 .gtab tr.a th:first-child{color:var(--away)}
+.gshots{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.gshots b{color:var(--fg);font-weight:600}
 .gops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .gops button{font-size:.9rem;padding:10px 8px}
 .gops .wide{grid-column:1/-1}
@@ -371,7 +375,7 @@ kbd{font-family:var(--f-led);background:var(--btn);border:1px solid var(--line);
       <button data-f="1" aria-pressed="false" id="fb1">Dep<span class="n" id="c1"></span></button>
     </div>
   </div>
-  <p class="hint">Butonlara ve kutulara dokununca eklenir, aynı yere hızlıca <b>iki kez</b> dokununca <b>geri gider</b>. Yanlışsa alttaki <b>Geri al</b> da çalışır. İsim, numara ve takım için <b>✎</b>. <span class="sync" id="sync">Bu cihazda kayıtlı</span></p>
+  <p class="hint">Butonlara ve kutulara dokununca eklenir, aynı yere hızlıca <b>iki kez</b> dokununca <b>geri gider</b>. Sayı düğmesine <b>basılı tutarsan</b> kaçan atış yazılır. Yanlışsa alttaki <b>Geri al</b> da çalışır. İsim, numara ve takım için <b>✎</b>. <span class="sync" id="sync">Bu cihazda kayıtlı</span></p>
   <p class="note" id="note" hidden></p>
   <div class="plist" id="plist"></div>
   <div class="empty" id="pempty" hidden>Henüz oyuncu yok. Aşağıdaki butonlarla takımlara oyuncu ekle.</div>
@@ -1053,8 +1057,24 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
    Yoksa bu tarayıcıda saklanır. */
 const PKEY="skorboard-players-v1";
 const STATS=[["ast","Asist"],["reb","Ribaunt"],["stl","Top Çal."],["blk","Blok"],["foul","Faul"]];
+// İsabet (m) ve kaçan (x) atışlar, sayı değerine göre: m2 = giren ikilik, x3 = kaçan üçlük.
+const SHOTS=["m1","m2","m3","x1","x2","x3"];
+const shotName=n=>R().three?(n===1?"serbest atış":n+"'lük"):n+" sayılık";
+const pctOf=(m,a)=>"%"+Math.round(m/a*100);
+// Yüzdeler yalnızca kaçan atış da girildiyse anlamlı; girilmediyse boş döner.
+function shooting(p,rules=s.rules){
+  const v=k=>+p[k]||0;
+  if(!(v("x1")+v("x2")+v("x3")))return "";
+  const three=rulesOf(rules).three,out=[];
+  for(const [n,l] of three?[[2,"2S"],[3,"3S"],[1,"SA"]]:[[1,"1S"],[2,"2S"]]){
+    const a=v("m"+n)+v("x"+n);if(a)out.push(l+" "+v("m"+n)+"/"+a);
+  }
+  const from=three?[2,3]:[1,2],m=from.reduce((t,n)=>t+v("m"+n),0),a=from.reduce((t,n)=>t+v("m"+n)+v("x"+n),0);
+  if(a)out.push("saha içi "+pctOf(m,a));
+  return out.join(" · ");
+}
 const statName=k=>k==="pts"?"Sayı":STATS.find(x=>x[0]===k)[1];
-const blank=(team,n)=>({name:"Oyuncu "+n,no:"",team,pts:0,ast:0,reb:0,stl:0,blk:0,foul:0,created:Date.now()});
+const blank=(team,n)=>({name:"Oyuncu "+n,no:"",team,pts:0,ast:0,reb:0,stl:0,blk:0,foul:0,m1:0,m2:0,m3:0,x1:0,x2:0,x3:0,created:Date.now()});
 let players={}, db=null, readOnly=false, filter=store.get("skorboard-filter","all"), openId=null;
 const dirty={},timers={},writing={},again={};
 const plist=$("plist");
@@ -1109,7 +1129,7 @@ async function removePlayer(id){
   if(db){clearTimeout(timers[id]);try{await db.doc("players/"+id).delete()}catch(e){dbError(e)}}else saveLocal();
 }
 function resetPlayerStats(){
-  for(const id in players) change(id,p=>{p.pts=0;for(const [k] of STATS)p[k]=0});
+  for(const id in players) change(id,p=>{p.pts=0;for(const k of [...STATS.map(x=>x[0]),...SHOTS])p[k]=0});
 }
 function setFilter(f){
   filter=f;store.set("skorboard-filter",f);
@@ -1129,6 +1149,7 @@ function cardHTML(){
   <div class="ppts">
     <button class="pts" data-pts="1">+1</button><button class="pts" data-pts="2">+2</button><button class="pts" data-pts="3">+3</button>
   </div>
+  <div class="shoot" hidden></div>
   <div class="tiles">${STATS.map(([k,l])=>`<button class="tile" data-st="${k}" aria-label="${l} +1"><span class="t">${l}</span><span class="v" data-v="${k}">0</span></button>`).join("")}</div>
   <div class="edit" hidden>
     <div class="f">
@@ -1136,7 +1157,9 @@ function cardHTML(){
       <input class="nm" maxlength="24" placeholder="Oyuncu adı" aria-label="Oyuncu adı" enterkeyhint="done" autocomplete="off">
     </div>
     <span class="lbl">Düzelt (−1)</span>
-    <div class="fix"><button data-fix="pts">Sayı</button>${STATS.map(([k,l])=>`<button data-fix="${k}">${l}</button>`).join("")}</div>
+    <div class="fix"><button data-unpts="1">1 sayı</button><button data-unpts="2">2 sayı</button><button data-unpts="3">3 sayı</button>${STATS.map(([k,l])=>`<button data-fix="${k}">${l}</button>`).join("")}</div>
+    <span class="lbl">Kaçan atış ekle</span>
+    <div class="fix"><button data-miss="1"></button><button data-miss="2"></button><button data-miss="3"></button></div>
     <div class="ops"><button data-act="team"></button><button class="del" data-act="del">Oyuncuyu sil</button></div>
   </div>`;
 }
@@ -1163,6 +1186,9 @@ function renderPlayers(){
     for(const [k] of STATS) el.querySelector('[data-v="'+k+'"]').textContent=p[k]||0;
     el.querySelector('[data-st="foul"]').classList.toggle("warn",!!R().out&&p.foul>=R().out);
     el.querySelector(".flag").hidden=!(R().out&&p.foul>=R().out);
+    const sh=shooting(p),she=el.querySelector(".shoot");she.textContent=sh;she.hidden=!sh;
+    el.querySelectorAll("[data-miss]").forEach(b=>{const n=+b.dataset.miss,l=shotName(n);b.textContent=l.charAt(0).toLocaleUpperCase("tr")+l.slice(1)});
+    el.querySelectorAll('.edit [data-unpts="3"],[data-miss="3"]').forEach(b=>b.hidden=!R().three);
     const open=openId===id&&!readOnly;
     el.querySelector(".edit").hidden=!open;
     el.querySelector(".editbtn").setAttribute("aria-expanded",open);
@@ -1193,6 +1219,7 @@ function statTap(b,id,k,n){
       const d=Math.min(n,cur[k]);
       record(pLabel(cur)+" "+l+" −"+d,id);
       cur[k]-=d;
+      if(k==="pts"&&cur["m"+n]>0)cur["m"+n]--;
       if(k==="pts")s.score[cur.team]=Math.max(0,s.score[cur.team]-d);
       if(k==="foul")s.fouls[cur.team]=Math.max(0,s.fouls[cur.team]-d);
     }else toast(pLabel(cur)+" "+l+" zaten 0",false);
@@ -1202,7 +1229,7 @@ function statTap(b,id,k,n){
   lastTap={id,key,t:now};
   const p=players[id];
   record(pLabel(p)+" "+(k==="pts"?"+"+n+" sayı":l+" +1"),id,key);
-  change(id,x=>x[k]=(x[k]||0)+n);flash(b);
+  change(id,x=>{x[k]=(x[k]||0)+n;if(k==="pts")x["m"+n]=(x["m"+n]||0)+1});flash(b);
   if(k==="pts")add(p.team,n); // takım skoruna da yansır
   if(k==="foul"){s.fouls[p.team]++;save();render()} // takım faulü
   if(k==="pts"&&n===3)celebrate3(p.team,pLabel(p));
@@ -1210,8 +1237,31 @@ function statTap(b,id,k,n){
   else fxStat(k,b,p.team,{out:k==="foul"&&players[id]&&players[id].foul===5});
 }
 
+function miss(id,n){
+  const p=players[id];if(!p||readOnly)return;
+  lastTap={};
+  record(pLabel(p)+" "+shotName(n)+" kaçtı",id);
+  change(id,x=>x["x"+n]=(x["x"+n]||0)+1);
+}
+/* Sayı düğmesine basılı tutmak (ya da sağ tık) kaçan atıştır; ardından gelen tıklama sayılmaz. */
+let hold=0,held=null;
+const holdBtn=e=>e.target.closest(".ppts button");
+const endHold=()=>{clearTimeout(hold);hold=0};
+plist.addEventListener("pointerdown",e=>{
+  const b=holdBtn(e);held=null;endHold();if(!b||readOnly||e.button)return;
+  hold=setTimeout(()=>{hold=0;held=b;flash(b);try{navigator.vibrate&&navigator.vibrate([12,40,12])}catch(x){}miss(b.closest(".pcard").dataset.id,+b.dataset.pts)},450);
+});
+for(const ev of ["pointerup","pointercancel","pointerleave"])plist.addEventListener(ev,endHold);
+plist.addEventListener("pointerout",e=>{if(holdBtn(e))endHold()});
+plist.addEventListener("contextmenu",e=>{
+  const b=holdBtn(e);if(!b)return;
+  e.preventDefault();
+  if(e.pointerType==="mouse"&&!readOnly)miss(b.closest(".pcard").dataset.id,+b.dataset.pts);
+});
+
 plist.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||readOnly)return;
+  if(held===b){held=null;return}
   const id=b.closest(".pcard").dataset.id,p=players[id];if(!p)return;
   if(b.dataset.pts) statTap(b,id,"pts",+b.dataset.pts);
   else if(b.dataset.st) statTap(b,id,b.dataset.st,1);
@@ -1219,8 +1269,13 @@ plist.addEventListener("click",e=>{
     const k=b.dataset.fix;if(!p[k])return;
     record(pLabel(p)+" "+statName(k)+" −1",id);
     change(id,x=>x[k]--);
-    if(k==="pts")add(p.team,-1);
     if(k==="foul"){s.fouls[p.team]=Math.max(0,s.fouls[p.team]-1);save();render()}
+  }else if(b.dataset.miss)miss(id,+b.dataset.miss);
+  else if(b.dataset.unpts){
+    const n=Math.min(+b.dataset.unpts,p.pts),mk="m"+b.dataset.unpts;if(!n)return;
+    record(pLabel(p)+" −"+n+" sayı",id);
+    change(id,x=>{x.pts-=n;if(x[mk]>0)x[mk]--});
+    add(p.team,-n);
   }else if(b.dataset.act==="edit"){
     openId=openId===id?null:id;renderPlayers();
   }else if(b.dataset.act==="team"){
@@ -1254,7 +1309,7 @@ function lineScore(g){
 function snapshot(){
   return {id:newId(),at:Date.now(),rules:s.rules,q:s.q,names:[teamName(0),teamName(1)],score:[...s.score],marks:s.marks.map(m=>m&&[...m]),
     players:Object.values(players).sort((a,b)=>a.team-b.team||a.created-b.created)
-      .map(p=>({name:p.name||"Oyuncu",no:p.no||"",team:p.team,pts:p.pts,...Object.fromEntries(STATS.map(([k])=>[k,p[k]||0]))}))};
+      .map(p=>({name:p.name||"Oyuncu",no:p.no||"",team:p.team,pts:p.pts,...Object.fromEntries([...STATS.map(x=>x[0]),...SHOTS].map(k=>[k,p[k]||0]))}))};
 }
 function summary(g=snapshot(),done=false){
   const r=rulesOf(g.rules);
@@ -1268,6 +1323,7 @@ function summary(g=snapshot(),done=false){
     out.push("",g.names[t]+" ("+g.score[t]+")");
     for(const p of list){
       const parts=[p.pts+" sayı",...STATS.filter(([k])=>p[k]).map(([k,n])=>p[k]+" "+n.toLocaleLowerCase("tr"))];
+      const sh=shooting(p,g.rules);if(sh)parts.push("("+sh+")");
       out.push((p.no!==""&&p.no!=null?"#"+p.no+" ":"")+p.name+": "+parts.join(", "));
     }
   }
@@ -1304,6 +1360,7 @@ function gameHTML(g){
     const list=[...g.players].sort((a,b)=>a.team-b.team||b.pts-a.pts);
     body=`<div class="gbody"><div class="gscroll"><table class="gtab"><thead><tr><th></th>${line.map((x,i)=>`<th scope="col">${perName(i+1,r.q)}</th>`).join("")}<th scope="col">Toplam</th></tr></thead><tbody>${row(0)}${row(1)}</tbody></table></div>
     ${list.length?`<div class="gscroll"><table class="gtab"><thead><tr><th>Oyuncu</th>${heads.map(h=>`<th scope="col">${h[1]}</th>`).join("")}</tr></thead><tbody>${list.map(p=>`<tr class="${p.team?"a":"h"}"><th scope="row">${p.no?"#"+esc(p.no)+" ":""}${esc(p.name)}</th>${heads.map(h=>`<td${h[0]==="pts"?' class="sum"':""}>${+p[h[0]]||0}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:""}
+    ${list.some(p=>shooting(p,g.rules))?`<div class="gshots">${list.filter(p=>shooting(p,g.rules)).map(p=>`<div><b>${esc(p.name)}</b> ${shooting(p,g.rules)}</div>`).join("")}</div>`:""}
     <div class="gops"><button data-g="card">Skor görseli</button><button data-g="copy">Özeti kopyala</button><button data-g="csv"${g.players.length?"":" disabled"}>Excel tablosu</button><button data-g="roster"${g.players.length&&!readOnly?"":" disabled"}>Kadroyu yükle</button><button class="del wide" data-g="del">Maçı sil</button></div></div>`;
   }
   return `<li class="game" data-id="${esc(g.id)}"><button class="ghead" data-g="open" aria-expanded="${open}"><span class="gt">${esc(g.names[0])}</span><span class="gs">${g.score[0]} - ${g.score[1]}</span><span class="gt r">${esc(g.names[1])}</span><span class="gd">${when} · ${r.name}</span></button>${body}</li>`;
@@ -1316,8 +1373,8 @@ function renderGames(){
 /* Dışa aktarma: oyuncu tablosu (Türkçe Excel ";" ve BOM ister) ve paylaşılacak skor görseli. */
 const csvCell=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 function gameCSV(g){
-  const rows=[["Takım","No","Oyuncu","Sayı",...STATS.map(x=>x[1])]];
-  for(const p of g.players)rows.push([g.names[p.team],p.no,p.name,p.pts,...STATS.map(([k])=>p[k])]);
+  const rows=[["Takım","No","Oyuncu","Sayı",...STATS.map(x=>x[1]),...[1,2,3].flatMap(n=>[n+" sayılık isabet",n+" sayılık kaçan"])]];
+  for(const p of g.players)rows.push([g.names[p.team],p.no,p.name,p.pts,...STATS.map(([k])=>p[k]),...[1,2,3].flatMap(n=>[p["m"+n]||0,p["x"+n]||0])]);
   return rows.map(r=>r.map(csvCell).join(";")).join("\r\n")+"\r\n";
 }
 function fileName(g,ext){
