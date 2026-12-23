@@ -105,7 +105,7 @@ Her şey tarayıcının kendi hafızasında (localStorage). Sunucu yok, hesap yo
 <details>
 <summary><b>Ses çıkmıyor.</b></summary>
 
-Tarayıcılar, sayfaya bir kez dokunmadan ses çalmaya izin vermez. İlk dokunuştan sonra düdük ve file sesleri çalar. iPhone sessiz moddaysa ses duyulmayabilir. Ayarlar'da **Sesler** anahtarının açık olduğunu kontrol et.
+Tarayıcılar, sayfaya bir kez dokunmadan ses çalmaya izin vermez. İlk dokunuştan sonra düdük ve file sesleri çalar. iPhone sessiz moddaysa ses duyulmayabilir. Ayarlar'daki **Ses ve titreşim** bölümünde **Süre bitince korna** ve **Efekt sesleri** anahtarının açık olduğunu kontrol et.
 </details>
 
 <details>

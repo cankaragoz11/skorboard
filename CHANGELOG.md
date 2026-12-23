@@ -2,6 +2,10 @@
 
 ## Yayınlanmadı / Unreleased
 
+- **Ses ve titreşim ayarları:** ses düzeyi (kısık, normal, yüksek), korna, efekt sesleri ve titreşim ayrı ayrı açılıp kapanır. İstersen oyun saatinin ve hücum süresinin son 5 saniyesinde bip çalar.
+- **Düzeltme:** saat işlerken sayfa yenilenir ya da kapanırsa süre artık son başlatma anına dönmüyor.
+- **Düzeltme:** skorbord sekmesi arkada kalınca süre bitse de korna çalmıyordu.
+
 ## 1.3.0 - 2026-12-23
 
 - **English interface:** Ayarlar > Dil / Settings > Language. İlk açılışta tarayıcının dili seçilir; daha önce kullananlarda Türkçe kalır.

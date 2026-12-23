@@ -445,7 +445,16 @@ kbd{font-family:var(--f-led);background:var(--btn);border:1px solid var(--line);
     <div class="grp">
       <div class="trow"><span class="lbl" id="introLbl">Açılış animasyonu</span><button class="sw" id="introSw" role="switch" aria-checked="true" aria-labelledby="introLbl"></button></div>
       <div class="trow"><span class="lbl" id="fxLbl">İstatistik ve +3 animasyonları</span><button class="sw" id="fxSw" role="switch" aria-checked="true" aria-labelledby="fxLbl"></button></div>
-      <div class="trow"><span class="lbl" id="sndLbl">Sesler (düdük, file)</span><button class="sw" id="sndSw" role="switch" aria-checked="true" aria-labelledby="sndLbl"></button></div>
+    </div>
+    <div class="grp">
+      <span class="lbl">Ses ve titreşim</span>
+      <div class="seg" id="volSeg" role="group" aria-label="Ses düzeyi">
+        <button data-vol="low">Kısık</button><button data-vol="mid">Normal</button><button data-vol="high">Yüksek</button>
+      </div>
+      <div class="trow"><span class="lbl" id="hornLbl">Süre bitince korna</span><button class="sw" id="hornSw" role="switch" aria-checked="true" aria-labelledby="hornLbl"></button></div>
+      <div class="trow"><span class="lbl" id="last5Lbl">Son 5 saniyede bip</span><button class="sw" id="last5Sw" role="switch" aria-checked="false" aria-labelledby="last5Lbl"></button></div>
+      <div class="trow"><span class="lbl" id="sndLbl">Efekt sesleri (düdük, file)</span><button class="sw" id="sndSw" role="switch" aria-checked="true" aria-labelledby="sndLbl"></button></div>
+      <div class="trow"><span class="lbl" id="hapLbl">Titreşim</span><button class="sw" id="hapSw" role="switch" aria-checked="true" aria-labelledby="hapLbl"></button></div>
     </div>
     <button class="ghost" id="layoutReset">Varsayılan düzene dön</button>
   </div>
@@ -538,7 +547,15 @@ const EN={
   "Bölüm sırası (bilgisayar)":"Section order (computer)",
   "Açılış animasyonu":"Intro animation",
   "İstatistik ve +3 animasyonları":"Stat and +3 animations",
-  "Sesler (düdük, file)":"Sounds (whistle, net)",
+  "Ses ve titreşim":"Sound and vibration",
+  "Ses düzeyi":"Volume",
+  "Kısık":"Low",
+  "Normal":"Normal",
+  "Yüksek":"High",
+  "Süre bitince korna":"Horn when time runs out",
+  "Son 5 saniyede bip":"Beeps in the last 5 seconds",
+  "Efekt sesleri (düdük, file)":"Effect sounds (whistle, net)",
+  "Titreşim":"Vibration",
   "Varsayılan düzene dön":"Restore the default layout",
   "Geçmiş maçlar":"Past games",
   "Bölümler":"Sections",
@@ -663,7 +680,7 @@ function translatePage(){
 const UIKEY="skorboard-ui";
 const BLOCKS={home:"Ev sahibi",center:"Saat ve süre",away:"Deplasman"};
 const SECS={board:"Skorbord",players:"Oyuncular"};
-const uiDefault=()=>({theme:"auto",board:["home","center","away"],sections:["board","players"],intro:true,fx:true,sound:true,lang:null});
+const uiDefault=()=>({theme:"auto",board:["home","center","away"],sections:["board","players"],intro:true,fx:true,sound:true,horn:true,last5:false,haptic:true,vol:"mid",lang:null});
 let ui=Object.assign(uiDefault(),store.get(UIKEY,{}));
 // İlk açılışta tarayıcının dili; daha önce Türkçe kullanmış olanlarda Türkçe kalır.
 lang=ui.lang==="en"||ui.lang==="tr"?ui.lang:store.get("skorboard-v1",null)||/^tr/i.test(navigator.language||"tr")?"tr":"en";
@@ -681,6 +698,7 @@ function applyTheme(){
   else r.setAttribute("data-theme",ui.theme);
   document.querySelectorAll("#themeSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeV===ui.theme));
 }
+const SOUND_SW={sndSw:"sound",hornSw:"horn",last5Sw:"last5",hapSw:"haptic"};
 function applyLayout(){
   const board=$("vScore");
   ui.board.forEach((k,i)=>{board.querySelector('[data-block="'+k+'"]').style.order=i});
@@ -689,7 +707,9 @@ function applyLayout(){
   $("vPlayers").style.order=ui.sections.indexOf("players");
   drawOrder("ordBoard",ui.board,BLOCKS);
   drawOrder("ordSec",ui.sections,SECS);
-  $("introSw").setAttribute("aria-checked",ui.intro);$("fxSw").setAttribute("aria-checked",ui.fx);$("sndSw").setAttribute("aria-checked",ui.sound);
+  $("introSw").setAttribute("aria-checked",ui.intro);$("fxSw").setAttribute("aria-checked",ui.fx);
+  for(const id in SOUND_SW)$(id).setAttribute("aria-checked",ui[SOUND_SW[id]]);
+  document.querySelectorAll("#volSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.vol===ui.vol));
 }
 function drawOrder(id,arr,names){
   $(id).innerHTML=arr.map((k,i)=>`<li><span class="ix">${i+1}</span><span class="nm">${say(names[k])}</span>
@@ -712,8 +732,13 @@ $("sheet").addEventListener("click",e=>{
   }
   if(b.id==="introSw"){ui.intro=!ui.intro;applyLayout();saveUI();return}
   if(b.id==="fxSw"){ui.fx=!ui.fx;applyLayout();saveUI();return}
-  if(b.id==="sndSw"){ui.sound=!ui.sound;applyLayout();saveUI();if(ui.sound)SFX.tick();return}
-  if(b.id==="layoutReset"){const {theme,lang:l}=ui;ui=Object.assign(uiDefault(),{theme,lang:l});applyLayout();saveUI();toast(say("Düzen sıfırlandı"),false)}
+  if(SOUND_SW[b.id]){
+    const k=SOUND_SW[b.id];ui[k]=!ui[k];applyLayout();saveUI();
+    if(ui[k])({sound:SFX.tick,horn:SFX.horn,last5:SFX.count,haptic:()=>buzz(40)})[k]();
+    return;
+  }
+  if(b.dataset.vol){ui.vol=b.dataset.vol;applyLayout();saveUI();(ui.horn?SFX.horn:SFX.tick)();return}
+  if(b.id==="layoutReset"){const {theme,lang:l,sound,horn,last5,haptic,vol}=ui;ui=Object.assign(uiDefault(),{theme,lang:l,sound,horn,last5,haptic,vol});applyLayout();saveUI();toast(say("Düzen sıfırlandı"),false)}
   if(b.id==="setClose")closeSheet();
 });
 let lastFocus=null;
@@ -730,30 +755,35 @@ const EASE="cubic-bezier(0.23,1,0.32,1)", EASE_IO="cubic-bezier(0.77,0,0.175,1)"
 const cssVar=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
 /* Ses: hepsi Web Audio ile üretiliyor, dosya yok. İlk dokunuştan sonra çalar. */
+const VOLUMES={low:.35,mid:1,high:2.2};
 const SFX=(()=>{
-  let ac=null,nb=null;
-  const ctx=()=>{if(!ui.sound)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();return ac}catch(e){return null}};
+  let ac=null,nb=null,out=null;
+  const ctx=()=>{try{
+    if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const lim=ac.createDynamicsCompressor();lim.threshold.value=-6;lim.ratio.value=12;out=ac.createGain();out.connect(lim).connect(ac.destination)}
+    out.gain.value=VOLUMES[ui.vol]||1;if(ac.state!=="running")ac.resume();return ac}catch(e){return null}};
   const noise=a=>{if(nb)return nb;nb=a.createBuffer(1,a.sampleRate*1.2,a.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return nb};
   function env(g,t0,att,hold,rel,peak){g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(peak,t0+att);g.gain.setValueAtTime(peak,t0+att+hold);g.gain.exponentialRampToValueAtTime(0.0001,t0+att+hold+rel)}
   function noiseHit(a,t0,type,f0,f1,q,att,hold,rel,peak){
     const n=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
     n.buffer=noise(a);f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t0);f.frequency.exponentialRampToValueAtTime(f1,t0+att+hold+rel);
-    n.connect(f).connect(g).connect(a.destination);env(g,t0,att,hold,rel,peak);n.start(t0);n.stop(t0+att+hold+rel+.05);
+    n.connect(f).connect(g).connect(out);env(g,t0,att,hold,rel,peak);n.start(t0);n.stop(t0+att+hold+rel+.05);
   }
   function tone(a,t0,type,f0,f1,dur,peak){
     const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(f1,t0+dur);
-    o.connect(g).connect(a.destination);env(g,t0,.004,0,dur,peak);o.start(t0);o.stop(t0+dur+.05);
+    o.connect(g).connect(out);env(g,t0,.004,0,dur,peak);o.start(t0);o.stop(t0+dur+.05);
   }
   // Hakem düdüğü: ~3 kHz ton, içindeki bilyenin titreşimi 34 Hz genlik modülasyonu
   function blast(a,t0,len){
     const o=a.createOscillator(),o2=a.createOscillator(),lfo=a.createOscillator(),lg=a.createGain(),am=a.createGain(),g=a.createGain();
     o.frequency.value=2950;o2.frequency.value=3020;lfo.frequency.value=34;lg.gain.value=.5;am.gain.value=.5;
-    lfo.connect(lg).connect(am.gain);o.connect(am);o2.connect(am);am.connect(g).connect(a.destination);
+    lfo.connect(lg).connect(am.gain);o.connect(am);o2.connect(am);am.connect(g).connect(out);
     env(g,t0,.012,len,.06,.13);[o,o2,lfo].forEach(x=>{x.start(t0);x.stop(t0+len+.1)});
     noiseHit(a,t0,"bandpass",3000,3000,1.5,.01,len,.05,.04);
   }
-  const at=f=>{const a=ctx();if(a)f(a,a.currentTime+.01)};
+  const at=(f,on=ui.sound)=>{const a=on&&ctx();if(a)f(a,a.currentTime+.01)};
   return{
+    horn:()=>at((a,t)=>{const o=a.createOscillator(),g=a.createGain();o.type="square";o.frequency.value=440;o.connect(g).connect(out);env(g,t,.01,1.15,.05,.15);o.start(t);o.stop(t+1.25)},ui.horn),
+    count:()=>at((a,t)=>tone(a,t,"square",880,880,.09,.09),ui.last5),
     whistle:()=>at((a,t)=>{blast(a,t,.1);blast(a,t+.19,.42)}),
     swish:()=>at((a,t)=>{noiseHit(a,t,"bandpass",1800,3200,.7,.06,.04,.28,.28)}),
     pass:()=>at((a,t)=>{noiseHit(a,t,"highpass",700,3600,.7,.03,.02,.14,.12)}),
@@ -1167,14 +1197,29 @@ function render(){
   $("runDot").classList.toggle("on",running);
   const p=$("poss").children;p[0].classList.toggle("on",s.poss===0);p[1].classList.toggle("on",s.poss===1);
 }
-function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.type="square";o.frequency.value=440;g.gain.value=.15;o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+1.2)}catch(e){}}
-function tick(now){
-  const dt=now-last;last=now;
+const beep=()=>{SFX.horn();buzz([200,80,200])};
+function buzz(p){if(ui.haptic)try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+// Son 5 saniye: oyun saati ya da hücum süresi her yeni saniyeye girince bir bip.
+const sec5=ms=>ms>0&&ms<=5000?Math.ceil(ms/1000):0;
+let savedAt=0;
+function step(now){
+  const dt=Math.max(0,now-last),c0=sec5(s.clock),h0=s.shotOn?sec5(s.shot):0;last=now;
   s.clock=Math.max(0,s.clock-dt);if(s.shotOn)s.shot=Math.max(0,s.shot-dt);
   if(s.clock===0||(s.shotOn&&s.shot===0)){running=false;beep();save()}
+  else{
+    const c=sec5(s.clock),h=s.shotOn?sec5(s.shot):0;if((c&&c!==c0)||(h&&h!==h0))SFX.count();
+    if(now-savedAt>2000){savedAt=now;save()}
+  }
   render();
+}
+function tick(now){
+  if(!running)return;
+  step(now);
   if(running) raf=requestAnimationFrame(tick);
 }
+// Sekme arkadayken tarayıcı çizimi durdurur; saat ve korna yine de işlesin.
+setInterval(()=>{if(running&&document.hidden)step(performance.now())},250);
+addEventListener("pagehide",()=>{if(running)save()});
 function toggle(){
   if(!running&&s.clock===0) return;
   if(!running&&s.shot===0) s.shot=R().shot*1000;
@@ -1267,7 +1312,7 @@ document.addEventListener("keydown",e=>{
   else if(k==="a") flip();
 });
 
-document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"&&e.target.closest("button,[role=button]")){try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}}},{passive:true});
+document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"&&e.target.closest("button,[role=button]"))buzz(8)},{passive:true});
 
 let lock=null;
 async function keepAwake(){try{if(!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>lock=null)}}catch(e){}}
