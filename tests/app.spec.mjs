@@ -114,6 +114,16 @@ test("score image and player table download", async ({ page, isMobile }) => {
   expect(png.readUInt32BE(20)).toBe(1350);
 });
 
+test("the claude.ai copy saves files through the host", async ({ page }) => {
+  await page.evaluate(() => {
+    window.claude = { use: async (n) => (n === "downloads" ? { save: async (f) => { window.saved = f.filename; } } : null) };
+  });
+  await view(page, "Oyuncular");
+  await page.locator("#cardBtn").click();
+  await expect.poll(() => page.evaluate(() => window.saved)).toMatch(/^skorboard-.*\.png$/);
+  await expect(page.locator("#toast")).toContainText("Görsel indirildi");
+});
+
 test("a game started in an older version still opens", async ({ page }) => {
   await page.evaluate(() => localStorage.setItem("skorboard-v1", JSON.stringify({ score: [40, 38], q: 3 })));
   await page.reload();

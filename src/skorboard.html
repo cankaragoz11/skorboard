@@ -1326,7 +1326,16 @@ function fileName(g,ext){
   return "skorboard-"+day+"-"+names+"."+ext;
 }
 // Telefonda paylaşım menüsü açılır; bilgisayarda ya da desteklenmiyorsa dosya iner.
+// claude.ai'deki kopyada indirme, sitenin kendi onay penceresinden geçer.
 async function sendFile(blob,name,done){
+  if(window.claude&&window.claude.use){
+    try{
+      const d=await window.claude.use("downloads");
+      if(!d)throw {code:"unavailable"};
+      await d.save({filename:name,data:blob});toast(done,false);
+    }catch(e){if(e.code!=="declined")toast(e.code==="rate_limited"?"Biraz bekleyip tekrar dene":"Bu görünümde dosya kaydedilemiyor",false)}
+    return;
+  }
   const file=new File([blob],name,{type:blob.type});
   if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[file]})){
     try{await navigator.share({files:[file]});return}catch(e){if(e.name==="AbortError")return}
