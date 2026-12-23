@@ -53,8 +53,10 @@ test("the board fits common projector and TV shapes", async ({ page, context }) 
   const screen = await context.newPage();
   await screen.goto(APP + "ekran.html");
   await expect(screen.locator("#wait")).toBeHidden();
-  for (const [width, height] of [[1920, 1080], [1024, 768], [1280, 720], [800, 900]]) {
+  // Courier New is as wide as the fallback fonts get, for when the web font cannot load.
+  for (const led of ["", "Courier New"]) for (const [width, height] of [[1920, 1080], [1024, 768], [1280, 720], [800, 900]]) {
     await screen.setViewportSize({ width, height });
+    await screen.evaluate((f) => { if (f) document.documentElement.style.setProperty("--f-led", `"${f}", "Liberation Mono", monospace`); }, led);
     const out = await screen.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1); }).map((e) => e.id || e.className));
     expect(out, `${width}x${height}`).toEqual([]);
     const overlap = await screen.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(); const range = (id) => { const x = document.createRange(); x.selectNodeContents(document.getElementById(id)); return x.getBoundingClientRect(); }; return range("s0").right > r(".mid").left || range("s1").left < r(".mid").right; });
