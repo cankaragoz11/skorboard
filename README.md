@@ -1,17 +1,17 @@
 <div align="center">
 
-<a href="https://cafu1107.github.io/skorboard/"><img src="assets/banner.png" alt="Skorboard: maçı telefondan yönet" width="100%"></a>
+<a href="https://cankaragoz11.github.io/skorboard/"><img src="assets/banner.png" alt="Skorboard: maçı telefondan yönet" width="100%"></a>
 
 # 🏀 Skorboard
 
 **Sahada telefondan kullanılan basketbol skorbordu.**<br>
 Oyun saati, hücum süresi, faul, mola ve oyuncu istatistikleri tek ekranda. Kurulum yok, hesap yok.
 
-<a href="https://cafu1107.github.io/skorboard/app/"><img src="https://img.shields.io/badge/▶%20Skorbordu%20aç-ff7a1a?style=for-the-badge&logoColor=white" alt="Skorbordu aç" height="42"></a>
+<a href="https://cankaragoz11.github.io/skorboard/app/"><img src="https://img.shields.io/badge/▶%20Skorbordu%20aç-ff7a1a?style=for-the-badge&logoColor=white" alt="Skorbordu aç" height="42"></a>
 &nbsp;
-<a href="https://cafu1107.github.io/skorboard/"><img src="https://img.shields.io/badge/Tanıtım%20sayfası-14181d?style=for-the-badge" alt="Tanıtım sayfası" height="42"></a>
+<a href="https://cankaragoz11.github.io/skorboard/"><img src="https://img.shields.io/badge/Tanıtım%20sayfası-14181d?style=for-the-badge" alt="Tanıtım sayfası" height="42"></a>
 
-![Lisans](https://img.shields.io/github/license/Cafu1107/skorboard?color=4cd07d)
+![Lisans](https://img.shields.io/github/license/cankaragoz11/skorboard?color=4cd07d)
 ![HTML](https://img.shields.io/badge/tek%20dosya-HTML-e34f26?logo=html5&logoColor=white)
 ![Three.js](https://img.shields.io/badge/3D-Three.js-000000?logo=threedotjs&logoColor=white)
 ![Telefon](https://img.shields.io/badge/telefon-uyumlu-3fa9ff)
@@ -40,7 +40,7 @@ Animasyonlar dokunmayı engellemez, maç akarken istatistik girmeye devam edersi
 
 ## 🚀 Hızlı başlangıç
 
-1. **[Skorbordu aç](https://cafu1107.github.io/skorboard/app/)**, telefonda ya da bilgisayarda.
+1. **[Skorbordu aç](https://cankaragoz11.github.io/skorboard/app/)**, telefonda ya da bilgisayarda.
 2. Takım adlarına dokunup değiştir, **Oyuncular** sekmesinden oyuncu ekle.
 3. **Başlat**'a bas. Maç bilgileri tarayıcında kalır, sayfayı kapatsan da kaybolmaz.
 
@@ -132,7 +132,7 @@ Aynı butona 0,4 saniye içinde ikinci kez dokunmak "geri al" anlamına gelir. �
 Uygulama tek dosya: [`app/index.html`](app/index.html). Testler: `npm ci && npx playwright install chromium && npm test`. Tanıtım sayfası: [`index.html`](index.html).
 
 ```bash
-git clone https://github.com/Cafu1107/skorboard
+git clone https://github.com/cankaragoz11/skorboard
 cd skorboard
 python -m http.server 8000   # http://localhost:8000/app/
 ```
@@ -146,12 +146,12 @@ python -m http.server 8000   # http://localhost:8000/app/
 
 **Skorboard** is a basketball scoreboard built for courtside use on a phone: game clock, rule presets (FIBA 4×10, NBA 4×12, 4×8 and 3x3 with a 12 s shot clock and a 21-point win), shot clock (can be switched off), team fouls with bonus, timeouts, possession arrow and per-player stats (points, assists, rebounds, steals, blocks, fouls). A three-pointer triggers a 3D hoop animation (Three.js), a foul blows a synthesized whistle. Hold a points button to record a miss and get shooting percentages. Double-tap any stat to take it back, or use **Undo**. Finished games are kept in a history with quarter scores and box scores; share a score image, export the stats as CSV, or load the same roster into the next game. Light and dark themes, rearrangeable layout. One HTML file, no account. Data stays in your browser. The UI is in English and Turkish.
 
-**[Open the scoreboard →](https://cafu1107.github.io/skorboard/app/)**
+**[Open the scoreboard →](https://cankaragoz11.github.io/skorboard/app/)**
 
 ## 🤝 Katkı
 
-Hata bulduysan ya da bir fikrin varsa [issue aç](https://github.com/Cafu1107/skorboard/issues). Pull request'ler açık. Kod `src/skorboard.html` içinde; `app/index.html` ondan üretilir, ayrıntılar [CONTRIBUTING.md](CONTRIBUTING.md) dosyasında.
+Hata bulduysan ya da bir fikrin varsa [issue aç](https://github.com/cankaragoz11/skorboard/issues). Pull request'ler açık. Kod `src/skorboard.html` içinde; `app/index.html` ondan üretilir, ayrıntılar [CONTRIBUTING.md](CONTRIBUTING.md) dosyasında.
 
 ## 📄 Lisans
 
-[MIT](LICENSE) © 2026 Cafu1107. Ekran görüntülerindeki takım ve oyuncu adları örnektir.
+[MIT](LICENSE) © 2026 cankaragoz11. Ekran görüntülerindeki takım ve oyuncu adları örnektir.
