@@ -2,6 +2,13 @@
 
 ## Yayınlanmadı / Unreleased
 
+- **Geçmiş maçlar:** maç bitince "Maçı sıfırla" > "Kaydet, sıfırla" ile skor, periyot skorları ve oyuncu istatistikleri saklanır. Üstteki **Geçmiş** düğmesinden maça bak, özetini kopyala ya da sil.
+- **Kadroyu yükle:** eski bir maçın takım adlarını ve oyuncularını sıfır istatistikle yeni maça getirir.
+- Maç özetinde artık periyot skorları da var.
+- **Düzeltme:** dar telefonlarda (390 piksel ve altı) saat kartı ekranın sağından taşıyordu.
+- **Düzeltme:** fareyle üstüne gelince yeşil ve kırmızı düğmelerin yazısı okunmuyordu.
+- **Düzeltme:** kapalı Ayarlar panelinin düğmeleri klavyeyle (Tab) seçilebiliyordu.
+
 ## 1.1.0 - 2026-12-23
 
 - **Kural seçimi** (Ayarlar > Kurallar): FIBA 4×10, NBA 4×12, 4×8 ve 3x3. Periyot ve uzatma süresi, hücum süresi, mola sayısı, bonus faulü ve oyuncunun oyundan çıktığı faul sayısı kurala göre değişir. 3x3'te tek periyot, 12 sn hücum, 1 ve 2 sayılık atışlar, 7. faulde bonus ve 21 sayıda maç sonu.
