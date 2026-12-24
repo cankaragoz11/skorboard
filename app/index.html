@@ -211,6 +211,9 @@ kbd{font-family:var(--f-led);background:var(--btn);border:1px solid var(--line);
 .phd button{padding:6px 12px;font-size:.95rem;background:transparent}
 .grp{display:flex;flex-direction:column;gap:8px}
 .grp .sub{font-size:.8rem;color:var(--muted);margin:0}
+#pair p{margin:0;line-height:1.45}
+#pairCam,#pairCode{display:block;width:100%;aspect-ratio:1;border-radius:12px;background:var(--well);object-fit:cover}
+#pairCode{image-rendering:pixelated}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--well);padding:4px;border-radius:12px;border:1px solid var(--line)}
 .seg button{border:0;background:transparent;font-size:.95rem;padding:10px 4px}
 .seg.two{grid-template-columns:repeat(2,1fr)}
@@ -452,6 +455,13 @@ kbd{font-family:var(--f-led);background:var(--btn);border:1px solid var(--line);
         <button data-lang="tr" lang="tr">Türkçe</button><button data-lang="en" lang="en">English</button>
       </div>
     </div>
+    <div class="grp" id="pairGrp" hidden>
+      <span class="lbl">Seyirci ekranı, başka cihazda</span>
+      <p class="sub">Telefondan yönet, skoru kameralı bir bilgisayarda ya da tablette göster. İki cihaz aynı Wi-Fi'de olmalı; araya sunucu girmez.</p>
+      <button class="ghost" id="pairOpen">Başka cihazdaki ekrana bağlan</button>
+      <button class="ghost" id="beScreen">Bu cihazı seyirci ekranı yap</button>
+      <div class="trow" id="pairOn" hidden><span class="lbl" id="pairCount"></span><button class="ghost" id="pairOff">Bağlantıyı kes</button></div>
+    </div>
     <div class="grp">
       <span class="lbl">Kurallar</span>
       <div class="seg four" id="ruleSeg" role="group" aria-label="Kurallar">
@@ -495,6 +505,22 @@ kbd{font-family:var(--f-led);background:var(--btn);border:1px solid var(--line);
     <div class="phd"><h3 id="histTitle">Geçmiş maçlar</h3><button id="histClose">Kapat</button></div>
     <p class="sub note-sub" id="histSub"></p>
     <ul class="games" id="games"></ul>
+  </div>
+</div>
+
+<div class="sheet" id="pair" aria-hidden="true">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="pairTitle">
+    <div class="phd"><h3 id="pairTitle">Ekrana bağlan</h3><button id="pairClose">Kapat</button></div>
+    <div class="grp" id="pairScan">
+      <p>Öteki cihazda Skorboard'ı aç, Ayarlar'da “Bu cihazı seyirci ekranı yap” düğmesine dokun. Orada çıkan kodu bu kameraya göster.</p>
+      <video id="pairCam" muted playsinline></video>
+    </div>
+    <div class="grp" id="pairShow" hidden>
+      <p>Şimdi bu kodu öteki cihazın kamerasına göster. Bağlanınca bu pencere kendiliğinden kapanır.</p>
+      <canvas id="pairCode" width="8" height="8" role="img" aria-label="Seyirci ekranının okuyacağı karekod"></canvas>
+    </div>
+    <p class="sub" id="pairMsg" role="status"></p>
+    <button class="ghost" id="pairAgain" hidden>Yeniden dene</button>
   </div>
 </div>
 
@@ -578,6 +604,26 @@ const EN={
   "Açılış animasyonu":"Intro animation",
   "İstatistik ve +3 animasyonları":"Stat and +3 animations",
   "Seyirci ekranı":"Crowd screen",
+  "Seyirci ekranı, başka cihazda":"Crowd screen on another device",
+  "Telefondan yönet, skoru kameralı bir bilgisayarda ya da tablette göster. İki cihaz aynı Wi-Fi'de olmalı; araya sunucu girmez.":"Run the game from the phone and show the score on a computer or tablet with a camera. Both must be on the same Wi-Fi; there is no server in between.",
+  "Başka cihazdaki ekrana bağlan":"Connect to a screen on another device",
+  "Bu cihazı seyirci ekranı yap":"Use this device as the crowd screen",
+  "Bağlantıyı kes":"Disconnect",
+  "{n} ekran bağlı":"Screens connected: {n}",
+  "Ekrana bağlan":"Connect to a screen",
+  "Öteki cihazda Skorboard'ı aç, Ayarlar'da “Bu cihazı seyirci ekranı yap” düğmesine dokun. Orada çıkan kodu bu kameraya göster.":"Open Skorboard on the other device and tap “Use this device as the crowd screen” in Settings. Point this camera at the code it shows.",
+  "Şimdi bu kodu öteki cihazın kamerasına göster. Bağlanınca bu pencere kendiliğinden kapanır.":"Now show this code to the other device's camera. This window closes by itself once they connect.",
+  "Seyirci ekranının okuyacağı karekod":"QR code for the crowd screen to read",
+  "Yeniden dene":"Try again",
+  "Kamera izni isteniyor. Görüntü yalnızca kodu okumak için kullanılır, hiçbir yere gitmez.":"Asking for the camera. The picture is only used to read the code and goes nowhere.",
+  "Kod aranıyor":"Looking for the code",
+  "Bu bir Skorboard ekran kodu değil":"This is not a Skorboard screen code",
+  "Kamera izni verilmedi. Tarayıcı ayarlarından bu siteye kamera izni ver, sonra yeniden dene.":"Camera access was not allowed. Allow the camera for this site in the browser settings, then try again.",
+  "Bu cihazda kamera bulunamadı.":"No camera was found on this device.",
+  "Bu cihaz bir ağa bağlı değil. İki cihazı aynı Wi-Fi'ye bağla.":"This device is not on a network. Put both devices on the same Wi-Fi.",
+  "Bağlantı kurulamadı. Yeniden dene.":"Could not connect. Try again.",
+  "Seyirci ekranı bağlandı":"Crowd screen connected",
+  "Seyirci ekranı ayrıldı":"Crowd screen disconnected",
   "Televizyon ya da projeksiyon için büyük skor penceresi":"Big score window for a TV or projector",
   "Tarayıcı pencereyi engelledi. Bu site için açılır pencerelere izin ver.":"The browser blocked the window. Allow pop-ups for this site.",
   "{n}. periyot":"Quarter {n}",
@@ -730,7 +776,7 @@ function setLang(l){
   if(l===lang)return;
   lang=ui.lang=l;saveUI();translatePage();applyLayout();
   $("resetWrap").innerHTML='<button class="reset" id="reset">'+say("Maçı sıfırla")+"</button>";
-  plist.replaceChildren();renderRules();render();renderPlayers();if(db)showSynced();
+  plist.replaceChildren();renderRules();render();renderPlayers();showScreens();if(db)showSynced();
   document.querySelectorAll("#langSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
 }
 const hostTheme=document.documentElement.getAttribute("data-theme");
@@ -786,7 +832,7 @@ $("sheet").addEventListener("click",e=>{
 });
 let lastFocus=null;
 function openSheet(id="sheet",close="setClose"){lastFocus=document.activeElement;$(id).classList.add("on");$(id).setAttribute("aria-hidden","false");$(close).focus()}
-function closeSheet(id="sheet"){$(id).classList.remove("on");$(id).setAttribute("aria-hidden","true");lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function closeSheet(id="sheet"){if(id==="pair")endPairing();$(id).classList.remove("on");$(id).setAttribute("aria-hidden","true");lastFocus&&lastFocus.focus&&lastFocus.focus()}
 $("setBtn").onclick=()=>openSheet();
 document.addEventListener("keydown",e=>{const on=e.key==="Escape"&&document.querySelector(".sheet.on");if(on)closeSheet(on.id)});
 applyTheme();if(lang!=="tr")translatePage();applyLayout();
@@ -1241,24 +1287,86 @@ function render(){
   const p=$("poss").children;p[0].classList.toggle("on",s.poss===0);p[1].classList.toggle("on",s.poss===1);
   sendScreen();
 }
-/* Seyirci ekranı (ekran.html): aynı bilgisayardaki ikinci pencere. Durum BroadcastChannel ile gider; saat işlerken
-   pencere kendi sayar, buradan yalnızca değişiklikler ve saniyede bir düzeltme gönderilir. claude.ai kopyasında yok. */
-const SCREEN=document.documentElement.hasAttribute("data-site")&&/^https?:$/.test(location.protocol)&&"BroadcastChannel"in window?new BroadcastChannel("skorboard-screen"):null;
+/* Seyirci ekranı (ekran.html). İki yolu var, claude.ai kopyasında ikisi de yok:
+   - aynı bilgisayardaki ikinci pencere (BroadcastChannel),
+   - başka bir cihaz: karekodlarla kurulan doğrudan bağlantı (pair.js, WebRTC, sunucusuz).
+   Saat işlerken ekran kendi sayar, buradan yalnızca değişiklikler ve saniyede bir düzeltme gönderilir. */
+const SITE=document.documentElement.hasAttribute("data-site")&&/^https?:$/.test(location.protocol);
+const SCREEN=SITE&&"BroadcastChannel"in window?new BroadcastChannel("skorboard-screen"):null;
+const screens=new Set(); // bağlı başka cihazlar: {pc, channel}
 const screenId=Math.random().toString(36).slice(2);let sent=null,sentKey="";
+function post(d){
+  if(SCREEN)SCREEN.postMessage(d);
+  if(!screens.size)return;
+  const text=JSON.stringify({...d,now:Date.now()});
+  for(const {channel} of screens)if(channel.readyState==="open"&&channel.bufferedAmount<65536)channel.send(text);
+}
 function sendScreen(force){
-  if(!SCREEN)return;
+  if(!SCREEN&&!screens.size)return;
   const d={lang,names:[teamName(0),teamName(1)],score:s.score,fouls:s.fouls,to:s.to,poss:s.poss,bonusAt:bonusAt(),shotOn:s.shotOn,running,
     period:isOT(s.q)?say("{n}. uzatma",{n:s.q-R().q}):R().q===1?"":say("{n}. periyot",{n:s.q})};
   const at=Date.now(),key=JSON.stringify(d),gone=sent&&sent.running?at-sent.at:0;
   const off=(a,b)=>Math.abs(Math.max(0,a-gone)-b)>120;
   if(!force&&key===sentKey&&at-sent.at<(running?1000:Infinity)&&!off(sent.clock,s.clock)&&!off(sent.shot,s.shot))return;
-  sentKey=key;sent={...d,id:screenId,clock:s.clock,shot:s.shot,at};SCREEN.postMessage(sent);
+  sentKey=key;sent={...d,id:screenId,clock:s.clock,shot:s.shot,at};post(sent);
 }
+if(SITE)addEventListener("pagehide",()=>{post({id:screenId,bye:1});for(const x of screens)x.pc.close()});
 if(SCREEN){
   SCREEN.onmessage=e=>{if(e.data&&e.data.hello)sendScreen(true)};
-  addEventListener("pagehide",()=>SCREEN.postMessage({id:screenId,bye:1}));
   $("scrBtn").hidden=false;
   $("scrBtn").onclick=()=>{const w=window.open("ekran.html","skorboard-screen","popup,width=1120,height=630");w?w.focus():toast(say("Tarayıcı pencereyi engelledi. Bu site için açılır pencerelere izin ver."),false)};
+}
+/* Başka cihaza bağlanma: ekranın kodunu oku, cevap kodunu göster, bağlantı açılınca kapan. */
+const PAIR_ERR={"camera-denied":"Kamera izni verilmedi. Tarayıcı ayarlarından bu siteye kamera izni ver, sonra yeniden dene.","no-camera":"Bu cihazda kamera bulunamadı.","no-network":"Bu cihaz bir ağa bağlı değil. İki cihazı aynı Wi-Fi'ye bağla."};
+let pairTurn=0,pairCam=null,pairStop=null,pairTry=null;
+const pairSay=(k,retry)=>{$("pairMsg").textContent=say(k);$("pairAgain").hidden=!retry};
+const loadPair=()=>window.Pair?Promise.resolve():new Promise((ok,bad)=>{const x=document.createElement("script");x.src="pair.js";x.onload=ok;x.onerror=()=>bad(new Error("load"));document.head.append(x)});
+function pairCamOff(){if(pairStop)pairStop();pairStop=null;if(pairCam)Pair.stopCamera(pairCam);pairCam=null;$("pairCam").srcObject=null}
+function endPairing(){pairTurn++;pairCamOff();if(pairTry)pairTry.pc.close();pairTry=null}
+function showScreens(){$("pairOn").hidden=!screens.size;$("pairCount").textContent=say("{n} ekran bağlı",{n:screens.size})}
+async function startPairing(){
+  endPairing();const me=pairTurn;
+  $("pairScan").hidden=false;$("pairShow").hidden=true;pairSay("Kamera izni isteniyor. Görüntü yalnızca kodu okumak için kullanılır, hiçbir yere gitmez.");
+  try{
+    await loadPair();
+    const stream=await Pair.camera("environment");
+    if(me!==pairTurn)return Pair.stopCamera(stream);
+    pairCam=stream;pairSay("Kod aranıyor");
+    let busy=false;
+    const stop=await Pair.scan($("pairCam"),stream,text=>{
+      if(busy||me!==pairTurn)return false;
+      busy=true;
+      // Kamera, adresler bulunana kadar açık kalır: tarayıcı gerçek ağ adresini o sürece verir.
+      Pair.answer(text).then(a=>{
+        if(!a){busy=false;if(me===pairTurn)pairSay("Bu bir Skorboard ekran kodu değil");return}
+        if(me!==pairTurn)return a.pc.close();
+        pairTry=a;pairCamOff();Pair.draw($("pairCode"),a.text);
+        $("pairScan").hidden=true;$("pairShow").hidden=false;pairSay("",true);
+        a.channel.then(channel=>{
+          const x={pc:a.pc,channel},open=()=>{
+            if(pairTry===a)pairTry=null;
+            screens.add(x);showScreens();sendScreen(true);keepAwake();
+            if($("pair").classList.contains("on"))closeSheet("pair");
+            toast(say("Seyirci ekranı bağlandı"),false);
+          };
+          channel.onmessage=()=>sendScreen(true);
+          channel.onclose=()=>{a.pc.close();if(screens.delete(x)){showScreens();toast(say("Seyirci ekranı ayrıldı"),false)}};
+          channel.readyState==="open"?open():channel.onopen=open;
+        });
+      }).catch(pairFail(me));
+      return false;
+    });
+    if(me!==pairTurn||!pairCam)stop();else pairStop=stop;
+  }catch(e){pairFail(me)(e)}
+}
+const pairFail=me=>e=>{if(me!==pairTurn)return;endPairing();pairSay(PAIR_ERR[e&&e.message]||"Bağlantı kurulamadı. Yeniden dene.",true)};
+if(SITE&&"RTCPeerConnection"in window){
+  $("pairGrp").hidden=false;showScreens();
+  $("pairOpen").onclick=()=>{closeSheet();$("setBtn").focus();openSheet("pair","pairClose");startPairing()};
+  $("beScreen").onclick=()=>{location.href="ekran.html#telefon"};
+  $("pairOff").onclick=()=>{for(const x of [...screens])x.channel.close();$("pairOpen").focus()};
+  $("pairAgain").onclick=startPairing;
+  $("pair").addEventListener("click",e=>{if(e.target===$("pair")||e.target.id==="pairClose")closeSheet("pair")});
 }
 const beep=()=>{SFX.horn();buzz([200,80,200])};
 function buzz(p){if(ui.haptic)try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
@@ -1391,7 +1499,7 @@ document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"&&e.target
 
 let lock=null;
 async function keepAwake(){try{if(!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>lock=null)}}catch(e){}}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&running)keepAwake()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&(running||screens.size))keepAwake()});
 
 /* ---------- Oyuncular ----------
    Site veritabanı (db) varsa oyuncular orada tutulur ve telefon/bilgisayar arasında eşitlenir.
