@@ -45,8 +45,23 @@ main{height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,
 .wait[hidden]{display:none}
 .wait h1{margin:0;font:700 clamp(1.4rem,3.4vw,2.6rem)/1.2 var(--f-display)}
 .wait p{margin:0;color:var(--muted);font-size:clamp(1rem,1.6vw,1.3rem);max-width:46ch}
+.btn{font:600 clamp(1rem,1.4vw,1.2rem)/1.2 var(--f-body);color:#000;background:var(--fg);border:0;border-radius:10px;padding:14px 22px;min-height:48px;cursor:pointer}
+.btn.quiet{color:var(--fg);background:transparent;border:1px solid #4a5460}
+.btn:focus-visible{outline:3px solid var(--away);outline-offset:3px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:12px}
+/* Pairing with a phone: the code to scan next to what this camera sees */
+.pair{position:fixed;inset:0;overflow:auto;background:#000;padding:24px;display:grid;align-content:center;justify-items:center;gap:clamp(14px,3vh,28px);cursor:default}
+.pair[hidden]{display:none}
+.steps{display:flex;flex-wrap:wrap;gap:clamp(16px,4vw,56px);justify-content:center;align-items:flex-start}
+.steps section{width:min(82vw,54vh,420px);display:grid;gap:12px}
+.steps h2{margin:0;font:600 clamp(1.05rem,1.7vw,1.35rem)/1.35 var(--f-body)}
+.steps p{margin:0;color:var(--muted);font-size:clamp(.95rem,1.3vw,1.1rem);line-height:1.45}
+.steps canvas,.steps video{display:block;width:100%;aspect-ratio:1;border-radius:12px;background:#14181d}
+.steps canvas{image-rendering:pixelated}
+.steps video{object-fit:cover;transform:scaleX(-1)}
+.msg{margin:0;min-height:1.5em;font-size:clamp(1rem,1.6vw,1.25rem);text-align:center;max-width:52ch}
 .tip{position:fixed;left:50%;bottom:calc(var(--u)*1.2);transform:translateX(-50%);color:var(--muted);font-size:max(13px,calc(var(--u)*1.3));white-space:nowrap}
-body.full .tip,.wait:not([hidden])~.tip{display:none}
+body.full .tip,.wait:not([hidden])~.tip,.pair:not([hidden])~.tip{display:none}
 @media (prefers-reduced-motion:no-preference){.score.up{animation:up .5s cubic-bezier(.23,1,.32,1)}@keyframes up{from{transform:scale(1.14);filter:brightness(1.6)}}}
 </style>
 </head>
@@ -58,18 +73,38 @@ body.full .tip,.wait:not([hidden])~.tip{display:none}
   <section class="team away"><div class="name" id="n1"></div><div class="score" id="s1">0</div>
     <div class="meta"><div><span class="lbl" data-t="foul"></span><span class="val" id="f1"></span></div><div><span class="lbl" data-t="to"></span><span class="val" id="t1"></span></div></div><span class="bonus" id="b1">BONUS</span></section>
 </main>
-<div class="wait" id="wait" role="status"><h1 data-t="wait"></h1><p data-t="waitHow"></p></div>
+<div class="wait" id="wait" role="status"><h1 data-t="wait"></h1><p data-t="waitHow" id="waitHow"></p><div class="btns"><button class="btn" id="pairBtn" data-t="pair" hidden></button></div></div>
+<div class="pair" id="pair" role="dialog" aria-modal="true" aria-labelledby="step1" hidden>
+  <div class="steps">
+    <section><h2 id="step1" data-t="step1"></h2><canvas id="code" width="8" height="8" role="img"></canvas><p data-t="step1How"></p></section>
+    <section><h2 data-t="step2"></h2><video id="cam" muted playsinline></video><p data-t="step2How"></p></section>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="btns"><button class="btn" id="again" data-t="again" hidden></button><button class="btn quiet" id="cancel" data-t="cancel"></button></div>
+</div>
 <div class="tip" data-t="full"></div>
 <script>
-/* The scoreboard window sends its state over a BroadcastChannel ("skorboard-screen"), so both windows must be
-   in the same browser on the same computer. Between messages this page runs the clocks itself. */
+/* The scoreboard sends its state in one of two ways, and between messages this page runs the clocks itself:
+   - over a BroadcastChannel ("skorboard-screen") from another window of the same browser;
+   - over a direct WebRTC connection from another device, set up with two QR codes (pair.js, "remote" below). */
 const T={
-  tr:{foul:"Faul",to:"Mola",wait:"Skorbord bekleniyor",waitHow:"Bu bilgisayarda, aynı tarayıcıda skorbordu aç. Skor burada kendiliğinden görünür.",full:"Tam ekran için tıkla",title:"Seyirci ekranı · Skorboard"},
-  en:{foul:"Fouls",to:"Timeouts",wait:"Waiting for the scoreboard",waitHow:"Open the scoreboard in the same browser on this computer. The score appears here by itself.",full:"Click for full screen",title:"Crowd screen · Skorboard"}
+  tr:{foul:"Faul",to:"Mola",wait:"Skorbord bekleniyor",waitHow:"Bu bilgisayarda, aynı tarayıcıda skorbordu aç. Skor burada kendiliğinden görünür. Maçı telefondan yönetiyorsan telefonu bağla.",full:"Tam ekran için tıkla",title:"Seyirci ekranı · Skorboard",
+    pair:"Telefonu bağla",step1:"1. Telefonla bu kodu okut",step1How:"Telefonda Skorboard > Ayarlar > Başka cihazdaki ekrana bağlan.",step2:"2. Telefonda çıkan kodu buraya göster",step2How:"Telefonu bu ekranın kamerasına, kod kareye sığacak kadar yaklaştır.",
+    again:"Yeniden dene",cancel:"Vazgeç",code:"Telefonla okutulacak karekod",asking:"Kamera izni isteniyor. Kamera yalnızca telefondaki kodu okumak için kullanılır, görüntü hiçbir yere gitmez.",ready:"Telefon bekleniyor",linking:"Kod okundu, bağlanıyor",
+    lost:"Telefonla bağlantı koptu",lostHow:"Telefonda Skorboard açık kalsın ve ekranı kapanmasın. Kendiliğinden dönmezse yeniden bağla.",
+    "camera-denied":"Kamera izni verilmedi. Tarayıcının adres çubuğundan bu siteye kamera izni ver, sonra yeniden dene.","no-camera":"Bu cihazda kamera bulunamadı. Telefonu bağlamak için ekran tarafında da kamera gerekir; kameralı bir bilgisayarı ya da tableti televizyona bağlayabilirsin.","no-network":"Bu cihaz bir ağa bağlı değil. İki cihazı aynı Wi-Fi'ye bağla.",unsupported:"Bu tarayıcı cihazlar arası bağlantıyı desteklemiyor.",
+    failed:"Bağlanamadı. İki cihaz aynı Wi-Fi'de olmalı. Okul ve misafir ağları cihazların birbirini görmesini engelleyebilir; o zaman telefonun kişisel erişim noktasını dene."},
+  en:{foul:"Fouls",to:"Timeouts",wait:"Waiting for the scoreboard",waitHow:"Open the scoreboard in the same browser on this computer. The score appears here by itself. If a phone runs the game, connect it.",full:"Click for full screen",title:"Crowd screen · Skorboard",
+    pair:"Connect a phone",step1:"1. Scan this code with the phone",step1How:"On the phone: Skorboard > Settings > Connect to a screen on another device.",step2:"2. Show the phone's code here",step2How:"Hold the phone up to this screen's camera until the code fits in the square.",
+    again:"Try again",cancel:"Cancel",code:"QR code to scan with the phone",asking:"Asking for the camera. It is only used to read the code on the phone; the picture goes nowhere.",ready:"Waiting for the phone",linking:"Code read, connecting",
+    lost:"Lost the phone",lostHow:"Keep Skorboard open on the phone and its screen on. If it does not come back by itself, connect again.",
+    "camera-denied":"Camera access was not allowed. Allow the camera for this site from the address bar, then try again.","no-camera":"No camera was found on this device. Connecting a phone needs a camera on the screen's side too; you can plug a laptop or tablet with a camera into the TV.","no-network":"This device is not on a network. Put both devices on the same Wi-Fi.",unsupported:"This browser cannot connect directly to other devices.",
+    failed:"Could not connect. Both devices must be on the same Wi-Fi. School and guest networks can stop devices from seeing each other; try the phone's personal hotspot then."}
 };
 const $=id=>document.getElementById(id);
-let lang="",m=null,from="",heard=0;
-function setLang(l){l=T[l]?l:"tr";if(l===lang)return;lang=l;document.documentElement.lang=l;document.title=T[l].title;document.querySelectorAll("[data-t]").forEach(e=>{e.textContent=T[l][e.dataset.t]})}
+let lang="",m=null,from="",heard=0,remote=false,link=null;
+const t=k=>T[lang][k]||T[lang].failed;
+function setLang(l){l=T[l]?l:"tr";if(l===lang)return;lang=l;$("code").setAttribute("aria-label",t("code"));document.documentElement.lang=l;document.title=T[l].title;document.querySelectorAll("[data-t]").forEach(e=>{e.textContent=T[l][e.dataset.t]})}
 let saved=null;try{saved=JSON.parse(localStorage.getItem("skorboard-ui")||"null")}catch(e){}
 setLang(saved&&saved.lang||(/^tr/i.test(navigator.language)?"tr":"en"));
 
@@ -95,19 +130,76 @@ function clocks(){
 }
 (function loop(){if(m&&m.running)clocks();requestAnimationFrame(loop)})();
 
-const bc="BroadcastChannel"in window?new BroadcastChannel("skorboard-screen"):null;
-const ask=()=>bc&&bc.postMessage({hello:1});
-if(bc)bc.onmessage=({data:d})=>{
+/* Messages from the scoreboard, whichever way they came */
+function receive(d){
   if(!d||!d.id)return;
   if(from&&d.id!==from&&Date.now()-heard<12000)return; // a second scoreboard tab: keep the first
   if(d.bye){from="";return}
   from=d.id;heard=Date.now();m=d;setLang(d.lang);$("wait").hidden=true;draw();
-};
+}
+const bc="BroadcastChannel"in window?new BroadcastChannel("skorboard-screen"):null;
+const ask=()=>{if(remote){if(link&&link.channel.readyState==="open")link.channel.send('{"hello":1}')}else if(bc)bc.postMessage({hello:1})};
+if(bc)bc.onmessage=e=>{if(!remote)receive(e.data)};
+function waiting(){
+  m=null;from="";$("wait").hidden=false;
+  $("wait").querySelector("h1").textContent=t(remote?"lost":"wait");$("waitHow").textContent=t(remote?"lostHow":"waitHow");
+}
 ask();
-setInterval(()=>{ask();if(m&&Date.now()-heard>12000){m=null;from="";$("wait").hidden=false}},3000);
+setInterval(()=>{ask();if(m&&Date.now()-heard>12000)waiting()},3000);
 
-document.addEventListener("click",()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})});
-document.addEventListener("keydown",e=>{if(e.key==="f"||e.key==="F"||e.key==="Enter"){e.preventDefault();document.body.click()}});
+/* ---------- A phone as the scoreboard (pair.js) ---------- */
+const canPair=location.protocol!=="file:"&&"RTCPeerConnection"in window;
+let turn=0,cam=null,stopScan=null,giveUp=0;
+const say=(k,retry)=>{$("msg").textContent=t(k);$("again").hidden=!retry};
+const loadPair=()=>window.Pair?Promise.resolve():new Promise((ok,bad)=>{const s=document.createElement("script");s.src="pair.js";s.onload=ok;s.onerror=()=>bad(new Error("failed"));document.head.append(s)});
+function closeCamera(){clearTimeout(giveUp);if(stopScan)stopScan();stopScan=null;if(cam)Pair.stopCamera(cam);cam=null;$("cam").srcObject=null}
+async function startPair(){
+  const me=++turn;let mine=null;
+  if(window.Pair)closeCamera();
+  if(link)link.pc.close();
+  link=null;remote=true;$("pair").hidden=false;$("cancel").focus({preventScroll:true});say("asking");
+  const code=$("code");code.width=code.height=8;
+  try{
+    await loadPair();
+    // The camera comes first: once it is allowed, browsers also give the device's real address on the network.
+    const stream=await Pair.camera("user");
+    if(me!==turn)return Pair.stopCamera(stream);
+    cam=stream;mine=await Pair.offer();
+    if(me!==turn)return mine.pc.close();
+    link=mine;Pair.draw(code,mine.text);say("ready");
+    mine.channel.onopen=()=>{if(me!==turn)return;closeCamera();$("pair").hidden=true;ask()};
+    mine.channel.onmessage=e=>{
+      if(me!==turn)return;
+      let d;try{d=JSON.parse(e.data)}catch(x){return}
+      if(!d||!Array.isArray(d.names)&&!d.bye)return;
+      d.at=Date.now()-(d.now-d.at); // the two devices' clocks can differ
+      receive(d);
+    };
+    const stop=await Pair.scan($("cam"),stream,text=>{
+      if(me!==turn||!mine.accept(text))return false;
+      say("linking");giveUp=setTimeout(()=>{if(me===turn&&mine.channel.readyState!=="open"){closeCamera();mine.pc.close();say("failed",true)}},20000);
+      return true;
+    });
+    if(me!==turn||mine.channel.readyState==="open")stop();else stopScan=stop;
+  }catch(x){if(me!==turn)return;if(window.Pair)closeCamera();if(mine)mine.pc.close();say(T.tr[x.message]?x.message:"failed",true)}
+}
+function cancelPair(){
+  turn++;if(window.Pair)closeCamera();if(link)link.pc.close();link=null;
+  if(location.hash==="#telefon"){location.href="./";return} // came from "use this device as the crowd screen"
+  remote=false;$("pair").hidden=true;waiting();ask();
+}
+if(canPair){
+  $("pairBtn").hidden=false;$("pairBtn").onclick=startPair;$("again").onclick=startPair;$("cancel").onclick=cancelPair;
+  addEventListener("pagehide",()=>{if(link)link.pc.close()});
+  if(location.hash==="#telefon")startPair();
+}
+
+document.addEventListener("click",e=>{if(e.target.closest("button,.pair"))return;document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})});
+document.addEventListener("keydown",e=>{
+  if(!$("pair").hidden){if(e.key==="Escape")cancelPair();return}
+  if(e.target.closest("button"))return;
+  if(e.key==="f"||e.key==="F"||e.key==="Enter"){e.preventDefault();document.body.click()}
+});
 document.addEventListener("fullscreenchange",()=>document.body.classList.toggle("full",!!document.fullscreenElement));
 let lock=null;
 async function awake(){try{lock=await navigator.wakeLock?.request("screen")}catch(e){}}
