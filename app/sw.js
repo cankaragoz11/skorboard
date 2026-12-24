@@ -2,9 +2,9 @@
 // The page comes from the network first (so updates arrive) and from the cache when the network is
 // missing or slower than 3 seconds. The fonts and three.js never change at their address, so they
 // come from the cache first. Raise CACHE when this file's lists change.
-const CACHE = "skorboard-2";
+const CACHE = "skorboard-3";
 const PAGE = "./";
-const FILES = ["ekran.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable.png", "apple-touch-icon.png"];
+const FILES = ["ekran.html", "pair.js", "vendor/jsqr.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable.png", "apple-touch-icon.png"];
 const CDN = ["cdnjs.cloudflare.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", (e) => {
