@@ -2,6 +2,8 @@
 
 ## Yayınlanmadı / Unreleased
 
+## 1.5.0 - 2026-12-24
+
 - **Yüksek kontrast teması:** Ayarlar > Görünüm. Güneşli açık sahada okunsun diye skor ve saat beyaz üstüne koyu yazılır, kenarlıklar kalınlaşır.
 - **Dokunma kilidi** (isteğe bağlı, Ayarlar): saat işlerken periyot değiştirme, saat düzeltme ve hücum süresi anahtarı ikinci bir dokunuş ister. Yanlış dokunuş artık saati ve faulleri sıfırlamaz.
 - Telefonda faul, mola, periyot ve düzenleme düğmeleri büyüdü (en az 48 piksel yüksek).
