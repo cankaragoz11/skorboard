@@ -33,6 +33,11 @@
   --screen:#07080a; --led:#ffb020; --num:#ffb020; --led-red:#ff4a3d; --home:#ff7a1a; --away:#3fa9ff; --ok:#4cd07d; --on-ok:#06210f;
   --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark}
 :root[data-theme="light"]{color-scheme:light}
+/* Yüksek kontrast: güneşli açık saha. Skor ve saat da beyaz üstüne koyu; metin renkleri en az 7:1. */
+:root[data-theme="contrast"]{
+  --bg:#ffffff; --panel:#ffffff; --well:#ffffff; --btn:#ffffff; --btn-h:#e6e6e6; --line:#3a3a3a; --fg:#000000; --muted:#2e2e2e;
+  --screen:#ffffff; --led:#000000; --num:#000000; --led-red:#a30d0d; --home:#8f3500; --away:#0a4a94; --ok:#0a5a2b; --on-ok:#ffffff;
+  --shadow:0 0 0 2px #000000; color-scheme:light}
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);padding-inline:16px;padding-block:16px;box-sizing:border-box;min-height:100%;transition:background-color .2s}
 *{box-sizing:border-box}
@@ -65,6 +70,7 @@ input{font-size:16px}
 .btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .no3 .btns{grid-template-columns:repeat(3,1fr)}
 .pts{background:color-mix(in srgb,var(--c) 18%,var(--btn));border-color:color-mix(in srgb,var(--c) 50%,transparent)}
+.arm,.arm:hover{background-color:var(--led-red)!important;color:#fff!important}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{background:var(--well);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;align-items:center}
 .lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
@@ -265,7 +271,23 @@ kbd{font-family:var(--f-led);background:var(--btn);border:1px solid var(--line);
 
 .tabs{display:none}
 
+[data-theme="contrast"] :is(button:not(.sw),.team,.center,.stat,.pcard,.panel,.edit,.game,.jersey){border-width:2px}
+[data-theme="contrast"] :is(.seg,.order) button,[data-theme="contrast"] .ghead{border-width:1px}
+[data-theme="contrast"] .board .team{border-top-width:8px}
+[data-theme="contrast"] :is(.score,.clock){border:2px solid var(--line);text-shadow:none}
+[data-theme="contrast"] .clock{color:var(--led-red)}
+[data-theme="contrast"] .clock.run{color:var(--ok)}
+[data-theme="contrast"] .pts{background:var(--btn);border-color:var(--c);color:var(--c);font-weight:700}
+[data-theme="contrast"] .tile{outline:1px solid var(--line)}
+[data-theme="contrast"] :is(.lbl,.tile .t,.big small,.tmtxt){font-weight:600}
+[data-theme="contrast"] .seg button[aria-pressed="true"],[data-theme="contrast"] .tabs button[aria-selected="true"]{background:var(--fg);color:var(--bg)}
+[data-theme="contrast"] .sw[aria-checked="false"]{background:#767676}
+[data-theme="contrast"] .shot.off{opacity:1}
+
 @media (max-width:820px){
+  /* Sahada hızlı dokunuş için en az 48 px yükseklik. */
+  .mini button,.period button,.row button,.confirm button,.chips button,.editbtn,.minibar button,.edit .fix button,.toast button,.setbtn,.panel button:not(.sw){min-height:48px}
+  .period button,.editbtn{min-width:48px}
   body{padding-bottom:calc(var(--tabh) + 16px + env(safe-area-inset-bottom,0px))}
   body[data-view="score"] .players,body[data-view="players"] .board{display:none}
   .top{margin-bottom:12px}
@@ -305,6 +327,7 @@ kbd{font-family:var(--f-led);background:var(--btn);border:1px solid var(--line);
 @media (max-width:430px){
   .center .shotwrap,.center .perwrap{flex-direction:column;gap:6px;align-self:start}
 }
+@media (max-width:364px){.brand{font-size:0;gap:0}}
 @media (max-width:400px){
   .tiles{gap:4px}
   .tile .t{font-size:.56rem;letter-spacing:.04em}
@@ -418,9 +441,10 @@ kbd{font-family:var(--f-led);background:var(--btn);border:1px solid var(--line);
     <div class="phd"><h3 id="setTitle">Ayarlar</h3><button id="setClose">Kapat</button></div>
     <div class="grp">
       <span class="lbl">Görünüm</span>
-      <div class="seg" id="themeSeg" role="group" aria-label="Tema">
-        <button data-theme-v="auto">Otomatik</button><button data-theme-v="light">Aydınlık</button><button data-theme-v="dark">Karanlık</button>
+      <div class="seg two" id="themeSeg" role="group" aria-label="Tema">
+        <button data-theme-v="auto">Otomatik</button><button data-theme-v="light">Aydınlık</button><button data-theme-v="dark">Karanlık</button><button data-theme-v="contrast">Yüksek kontrast</button>
       </div>
+      <p class="sub">Güneşli açık sahada ekran zor seçiliyorsa yüksek kontrastı dene.</p>
     </div>
     <div class="grp">
       <span class="lbl">Dil</span>
@@ -434,6 +458,10 @@ kbd{font-family:var(--f-led);background:var(--btn);border:1px solid var(--line);
         <button data-rule="fiba">FIBA</button><button data-rule="nba">NBA</button><button data-rule="short">4×8</button><button data-rule="x3">3x3</button>
       </div>
       <p class="sub" id="ruleDesc"></p>
+    </div>
+    <div class="grp">
+      <div class="trow"><span class="lbl" id="guardLbl">Dokunma kilidi</span><button class="sw" id="guardSw" role="switch" aria-checked="false" aria-labelledby="guardLbl"></button></div>
+      <p class="sub">Saat işlerken periyot, saat düzeltme ve hücum süresi anahtarı ikinci bir dokunuş ister. Skor, faul ve mola tek dokunuşta kalır.</p>
     </div>
     <div class="grp">
       <span class="lbl">Skorbord sırası</span>
@@ -668,6 +696,13 @@ const EN={
   "Oyuncu listesi güncellenemiyor. Sayfayı yenile.":"The player list can't be updated. Reload the page.",
   "Butonlara ve kutulara dokununca eklenir, aynı yere hızlıca <b>iki kez</b> dokununca <b>geri gider</b>. Sayı düğmesine <b>basılı tutarsan</b> kaçan atış yazılır. Yanlışsa alttaki <b>Geri al</b> da çalışır. İsim, numara ve takım için <b>✎</b>.":"Tap a button or box to add. Tap the same spot <b>twice</b> quickly to <b>take it back</b>. <b>Hold</b> a points button for a missed shot. <b>Undo</b> at the bottom works too. Name, number and team: <b>✎</b>."
 };
+Object.assign(EN,{
+  "Yüksek kontrast":"High contrast",
+  "Güneşli açık sahada ekran zor seçiliyorsa yüksek kontrastı dene.":"Try high contrast if the screen is hard to read on a sunny outdoor court.",
+  "Dokunma kilidi":"Tap lock",
+  "Saat işlerken periyot, saat düzeltme ve hücum süresi anahtarı ikinci bir dokunuş ister. Skor, faul ve mola tek dokunuşta kalır.":"While the clock runs, the period, clock correction and shot clock switch need a second tap. Score, fouls and timeouts stay one tap.",
+  "Saat işliyor. Emin misin? Bir daha dokun":"Clock is running. Sure? Tap again"
+});
 let lang="tr";
 const say=(s,v)=>{const x=lang==="en"&&EN[s]!=null?EN[s]:s;return v?x.replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m):x};
 const locale=()=>lang==="en"?"en-GB":"tr-TR";
@@ -687,7 +722,7 @@ function translatePage(){
 const UIKEY="skorboard-ui";
 const BLOCKS={home:"Ev sahibi",center:"Saat ve süre",away:"Deplasman"};
 const SECS={board:"Skorbord",players:"Oyuncular"};
-const uiDefault=()=>({theme:"auto",board:["home","center","away"],sections:["board","players"],intro:true,fx:true,sound:true,horn:true,last5:false,haptic:true,vol:"mid",lang:null});
+const uiDefault=()=>({theme:"auto",board:["home","center","away"],sections:["board","players"],intro:true,fx:true,sound:true,horn:true,last5:false,haptic:true,vol:"mid",guard:false,lang:null});
 let ui=Object.assign(uiDefault(),store.get(UIKEY,{}));
 // İlk açılışta tarayıcının dili; daha önce Türkçe kullanmış olanlarda Türkçe kalır.
 lang=ui.lang==="en"||ui.lang==="tr"?ui.lang:store.get("skorboard-v1",null)||/^tr/i.test(navigator.language||"tr")?"tr":"en";
@@ -714,7 +749,7 @@ function applyLayout(){
   $("vPlayers").style.order=ui.sections.indexOf("players");
   drawOrder("ordBoard",ui.board,BLOCKS);
   drawOrder("ordSec",ui.sections,SECS);
-  $("introSw").setAttribute("aria-checked",ui.intro);$("fxSw").setAttribute("aria-checked",ui.fx);
+  $("guardSw").setAttribute("aria-checked",ui.guard);$("introSw").setAttribute("aria-checked",ui.intro);$("fxSw").setAttribute("aria-checked",ui.fx);
   for(const id in SOUND_SW)$(id).setAttribute("aria-checked",ui[SOUND_SW[id]]);
   document.querySelectorAll("#volSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.vol===ui.vol));
 }
@@ -737,6 +772,7 @@ $("sheet").addEventListener("click",e=>{
     (nb&&!nb.disabled?nb:$(b.dataset.list).querySelector(`[data-i="${j}"]:not(:disabled)`))?.focus();
     return;
   }
+  if(b.id==="guardSw"){ui.guard=!ui.guard;applyLayout();saveUI();return}
   if(b.id==="introSw"){ui.intro=!ui.intro;applyLayout();saveUI();return}
   if(b.id==="fxSw"){ui.fx=!ui.fx;applyLayout();saveUI();return}
   if(SOUND_SW[b.id]){
@@ -745,7 +781,7 @@ $("sheet").addEventListener("click",e=>{
     return;
   }
   if(b.dataset.vol){ui.vol=b.dataset.vol;applyLayout();saveUI();(ui.horn?SFX.horn:SFX.tick)();return}
-  if(b.id==="layoutReset"){const {theme,lang:l,sound,horn,last5,haptic,vol}=ui;ui=Object.assign(uiDefault(),{theme,lang:l,sound,horn,last5,haptic,vol});applyLayout();saveUI();toast(say("Düzen sıfırlandı"),false)}
+  if(b.id==="layoutReset"){const {theme,lang:l,sound,horn,last5,haptic,vol,guard}=ui;ui=Object.assign(uiDefault(),{theme,lang:l,sound,horn,last5,haptic,vol,guard});applyLayout();saveUI();toast(say("Düzen sıfırlandı"),false)}
   if(b.id==="setClose")closeSheet();
 });
 let lastFocus=null;
@@ -1310,6 +1346,18 @@ $("qm").onclick=()=>setQ(s.q-1);
 const flip=()=>{s.poss=1-s.poss;save();render()};
 $("poss").onclick=flip;
 $("poss").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}};
+
+/* Dokunma kilidi (isteğe bağlı): bu düğmelerin "Geri al"ı yok, periyot değişince saat ve fauller sıfırlanır.
+   Saat işlerken ilk dokunuş yalnızca uyarır; 2,5 sn içindeki ikinci dokunuş çalışır, art arda basmak sürdürür. */
+let armed=null,armT=0;
+const disarm=()=>{clearTimeout(armT);if(armed)armed.classList.remove("arm");armed=null};
+$("vScore").addEventListener("click",e=>{
+  const b=e.target.closest("#qm,#qp,#m60,#m1,#p1,#shotSw");
+  if(!b||!ui.guard||!running)return disarm();
+  const ok=armed===b;disarm();
+  armed=b;b.classList.add("arm");armT=setTimeout(disarm,2500);
+  if(!ok){e.stopPropagation();toast(say("Saat işliyor. Emin misin? Bir daha dokun"),false)}
+},true);
 
 const wrap=$("resetWrap");
 wrap.addEventListener("click",e=>{

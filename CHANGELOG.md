@@ -2,6 +2,11 @@
 
 ## Yayınlanmadı / Unreleased
 
+- **Yüksek kontrast teması:** Ayarlar > Görünüm. Güneşli açık sahada okunsun diye skor ve saat beyaz üstüne koyu yazılır, kenarlıklar kalınlaşır.
+- **Dokunma kilidi** (isteğe bağlı, Ayarlar): saat işlerken periyot değiştirme, saat düzeltme ve hücum süresi anahtarı ikinci bir dokunuş ister. Yanlış dokunuş artık saati ve faulleri sıfırlamaz.
+- Telefonda faul, mola, periyot ve düzenleme düğmeleri büyüdü (en az 48 piksel yüksek).
+- **Düzeltme:** çok dar telefonlarda (320 piksel) üst çubuk ekrandan taşıyordu.
+
 ## 1.4.0 - 2026-12-23
 
 - **Seyirci ekranı:** bilgisayarda üstteki **Seyirci ekranı** düğmesi büyük bir skor penceresi açar. Televizyona ya da projeksiyona sürükle, tam ekran için tıkla; skor, saat, hücum süresi, faul, mola ve top hakkı anında görünür. İki pencere aynı bilgisayarda ve aynı tarayıcıda olmalı.
