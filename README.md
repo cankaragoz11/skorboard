@@ -50,6 +50,8 @@ Animasyonlar dokunmayı engellemez, maç akarken istatistik girmeye devam edersi
 
 Bilgisayarda üstteki **Seyirci ekranı** düğmesi yalnızca büyük skoru gösteren ikinci bir pencere açar. Televizyona ya da projeksiyona sürükle, tam ekran için tıkla. Skoru sen kendi penceresinden yönetirsin, seyirci düğme görmez. İki pencere aynı bilgisayarda ve aynı tarayıcıda olmalı; telefondan televizyona göndermez.
 
+**Maçı telefondan mı yönetiyorsun?** Kameralı bir bilgisayar ya da tablet seyirci ekranı olabilir: iki cihaz birbirinin karekodunu okur ve doğrudan bağlanır, araya sunucu girmez. Adımlar [aşağıda](#-sık-sorulanlar).
+
 <p align="center"><img src="assets/crowd-screen.png" alt="Seyirci ekranı: siyah zeminde büyük takım adları, skor 68-71, saat, hücum süresi, faul ve molalar" width="70%"></p>
 
 ## ☀️ Açık sahada
@@ -112,7 +114,19 @@ Geçmiş yalnızca kendi tarayıcında durur, en yeni 60 maç saklanır.
 <details>
 <summary><b>Verilerim nerede tutuluyor?</b></summary>
 
-Her şey tarayıcının kendi hafızasında (localStorage). Sunucu yok, hesap yok, hiçbir veri dışarı gönderilmez. Bu yüzden telefonda girdiğin maç bilgileri bilgisayarda görünmez. Tarayıcı verilerini silersen maç da silinir.
+Her şey tarayıcının kendi hafızasında (localStorage). Sunucu yok, hesap yok, hiçbir veri dışarı gönderilmez. Bu yüzden telefonda girdiğin maç bilgileri bilgisayarda görünmez (seyirci ekranı bağlarsan yalnızca skor tablosu, doğrudan o cihaza gider). Tarayıcı verilerini silersen maç da silinir.
+</details>
+
+<details>
+<summary><b>Skoru telefondan yönetip büyük ekranda gösterebilir miyim?</b></summary>
+
+Evet, ekran olacak cihazın kamerası varsa (dizüstü bilgisayar ya da tablet; televizyona kabloyla bağlayabilirsin):
+
+1. O cihazda Skorboard'ı aç, **Ayarlar > Bu cihazı seyirci ekranı yap**.
+2. Telefonda **Ayarlar > Başka cihazdaki ekrana bağlan**, ekrandaki karekodu okut.
+3. Telefonda çıkan karekodu ekranın kamerasına göster.
+
+İki cihaz aynı Wi-Fi'de olmalı. Araya sunucu girmez, kamera yalnızca kodu okur. Bazı okul ve misafir ağları cihazların birbirini görmesini engeller; o zaman telefonun kişisel erişim noktasını dene. Skor aynı bilgisayardan yönetiliyorsa eşleştirmeye gerek yok: üstteki **Seyirci ekranı** düğmesi yeter.
 </details>
 
 <details>
@@ -145,6 +159,7 @@ python -m http.server 8000   # http://localhost:8000/app/
 ```
 
 - 3D sahneler: [Three.js r128](https://threejs.org/) (cdnjs). Top dokusu, normal ve pürüzlülük haritaları tarayıcıda üretilir, dışarıdan görsel yok.
+- Cihazlar arası seyirci ekranı: WebRTC, sinyalleşme iki karekodla ([`app/pair.js`](app/pair.js)). Karekod okuyucu [jsQR](https://github.com/cozmo/jsQR) (Apache-2.0, [`app/vendor/`](app/vendor/)), yalnızca tarayıcının kendi okuyucusu yoksa yüklenir.
 - Sesler Web Audio ile sentezlenir (düdük, file, sekme), ses dosyası yok.
 - İstatistik animasyonları Web Animations API ile yapılır.
 </details>

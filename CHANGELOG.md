@@ -2,6 +2,8 @@
 
 ## Yayınlanmadı / Unreleased
 
+- **Seyirci ekranı başka cihazda:** maçı telefondan yönet, skoru bilgisayarda ya da tablette göster. Ekran olacak cihazda Ayarlar > **Bu cihazı seyirci ekranı yap**, telefonda Ayarlar > **Başka cihazdaki ekrana bağlan**. İki cihaz birbirinin karekodunu okur, sonra skor ve saat anında gider. Sunucu yok, hesap yok; kamera görüntüsü hiçbir yere gönderilmez. İki cihazın da kamerası olmalı ve ikisi aynı Wi-Fi'de olmalı.
+
 ## 1.5.0 - 2026-12-24
 
 - **Yüksek kontrast teması:** Ayarlar > Görünüm. Güneşli açık sahada okunsun diye skor ve saat beyaz üstüne koyu yazılır, kenarlıklar kalınlaşır.
